@@ -43,6 +43,10 @@ python -m trxyz_tts --help
 
 Erişilebilirlik, gizlilik, ekonomik erişim, düşük kaynak tüketimi ve şeffaf geliştirme önceliklidir. Uzun vadede ekran okuma, akıllı çeviri, görsel betimleme ve bilgisayar etkileşimini bir araya getirmek; farklı dillere ve platformlara genişlemek hedeflenmektedir.
 
+## Mimari ve geri bildirim
+
+[Mimari rehberi](docs/architecture.md). Hata ve erişilebilirlik sorunlarını [GitHub Issues](https://github.com/bedirhansergin/TRxYZ-TTS/issues) üzerinden bildirebilirsiniz.
+
 ## Katkı ve lisans
 
 Geliştiricilerin, erişilebilirlik uzmanlarının, dilbilimcilerin ve kullanıcıların katkıları memnuniyetle karşılanır. [Katkı rehberi](CONTRIBUTING.md).

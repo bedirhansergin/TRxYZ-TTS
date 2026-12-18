@@ -6,6 +6,8 @@
 
 Technology should be accessible to everyone.
 
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE) [![Development preview](https://img.shields.io/badge/status-development_preview-orange)](https://github.com/bedirhansergin/TRxYZ-TTS/releases)
+
 ## Mission
 
 TRxYZ-TTS aims to empower blind and low-vision people to use computers and digital content independently. It combines Turkish speech synthesis, language-aware text processing and local assistive technologies. Core functionality is designed to avoid mandatory paid APIs, subscriptions and continuous internet access.
@@ -42,6 +44,10 @@ See [experimental setup](docs/legacy-setup.md), [accessibility](ACCESSIBILITY.md
 ## Principles and vision
 
 Accessibility, privacy, affordability, efficient resource use and transparent development guide this project. Our long-term vision includes screen reading, intelligent translation, visual descriptions and computer interaction, with future support for additional languages and platforms.
+
+## Architecture and feedback
+
+See [architecture](docs/architecture.md). Report bugs and accessibility barriers through [GitHub Issues](https://github.com/bedirhansergin/TRxYZ-TTS/issues). Turkish and English feedback is welcome.
 
 ## Contributing
 

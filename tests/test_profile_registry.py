@@ -25,3 +25,8 @@ class ProfileRegistryTests(unittest.TestCase):
     def test_default_unchanged(self):
         e = default_registry().engine("Merhaba")
         self.assertEqual((e.device, e.graph_mode), ("auto", None))
+    @patch("trxyz_tts.litert.LiteRTEngine")
+    @patch("trxyz_tts.resources.probe", return_value=Resources(6000,16000,True))
+    def test_litert_threads(self, probe, engine):
+        default_registry(litert_bundle="fixture",resource_profile="gaming").engine("Merhaba")
+        self.assertEqual(engine.call_args.kwargs["threads"],2)

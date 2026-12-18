@@ -86,6 +86,7 @@ class Registry:
 
 def default_registry(device="auto",fast=False,litert_bundle=None,litert_cache_limit=4,graph_mode=None,graph_budget_mib=1024,litert_compact=False,adaptive=False,supervised=False,resource_profile=None):
     r=Registry()
+    litert_threads=4
     if resource_profile is not None:
         if adaptive or supervised or device != "auto" or fast or graph_mode:
             raise ValueError("Resource profile conflicts with explicit engine options")
@@ -97,6 +98,7 @@ def default_registry(device="auto",fast=False,litert_bundle=None,litert_cache_li
         graph_budget_mib=plan.graph_budget_mib
         graph_mode="bounded" if device=="cuda" and graph_budget_mib>0 else None
         r.resource_plan=plan
+        litert_threads=plan.cpu_threads
     if adaptive:
         from .resources import probe,choose_engine
         selected=choose_engine(probe(),litert_bundle is not None)
@@ -111,7 +113,7 @@ def default_registry(device="auto",fast=False,litert_bundle=None,litert_cache_li
         r.register("tr",lambda:SupervisedEngine(device,graph_mode))
     elif litert_bundle is not None:
         from .litert import LiteRTEngine
-        r.register("tr",lambda:LiteRTEngine(litert_bundle,cache_limit=litert_cache_limit,compact_windows=litert_compact))
+        r.register("tr",lambda:LiteRTEngine(litert_bundle,threads=litert_threads,cache_limit=litert_cache_limit,compact_windows=litert_compact))
     else:
         r.register("tr",lambda:EmaEngine(device,fast,graph_mode,graph_budget_mib))
     r.register("en",SapiEngine)

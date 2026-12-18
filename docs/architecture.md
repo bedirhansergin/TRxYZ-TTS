@@ -1,6 +1,6 @@
 # Architecture / Mimari
 
-TRxYZ-TTS separates text processing, speech engines, audio playback and accessibility adapters. The original Python package orchestrates independent speech models rather than training a foundational model.
+Eriora separates text processing, speech engines, audio playback and accessibility adapters. The original Python package orchestrates independent speech models rather than training a foundational model.
 
 - normalize, pronunciation, language: text preparation and routing.
 - engine, frontend: speech engine adapters.

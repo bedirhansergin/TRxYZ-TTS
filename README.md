@@ -1,16 +1,18 @@
-# TRxYZ-TTS
+# Eriora
 
 [Turkce / Turkish](README.tr.md) | [License](LICENSE) | [Roadmap](ROADMAP.md)
 
 **A Turkish-first, offline, open-source speech and digital accessibility platform.**
 
-Technology should be accessible to everyone.
+**Intelligence without barriers.**
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE) [![Development preview](https://img.shields.io/badge/status-development_preview-orange)](https://github.com/bedirhansergin/TRxYZ-TTS/releases)
 
+Formerly TRxYZ-TTS. The Python package and CLI retain their existing names for compatibility.
+
 ## Mission
 
-TRxYZ-TTS aims to empower blind and low-vision people to use computers and digital content independently. It combines Turkish speech synthesis, language-aware text processing and local assistive technologies. Core functionality is designed to avoid mandatory paid APIs, subscriptions and continuous internet access.
+Eriora aims to empower blind and low-vision people to use computers and digital content independently. It combines Turkish speech synthesis, language-aware text processing and local assistive technologies. Core functionality is designed to avoid mandatory paid APIs, subscriptions and continuous internet access.
 
 ## Features and maturity
 

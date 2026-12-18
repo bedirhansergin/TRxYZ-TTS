@@ -1,14 +1,16 @@
-# TRxYZ-TTS
+# Eriora
 
 [English](README.md) | [Lisans](LICENSE) | [Yol haritasi](ROADMAP.md)
 
 **Türkçe öncelikli, çevrimdışı, açık kaynaklı seslendirme ve dijital erişilebilirlik platformu.**
 
-Teknoloji herkes için erişilebilir olmalı.
+**Engelsiz zekâ.**
+
+Eski adı TRxYZ-TTS. Python paketi ve komut satırı adları uyumluluk için korunmaktadır.
 
 ## Projenin amacı
 
-TRxYZ-TTS, özellikle görme engelli ve az gören bireylerin bilgisayarları ve dijital içerikleri bağımsız, hızlı ve verimli kullanabilmelerini sağlamak amacıyla geliştirilmektedir. Türkçe doğal seslendirme, akıllı metin işleme ve yerel yardımcı teknolojileri ortak bir altyapıda birleştirir. Temel işlevlerde ücretli API, abonelik ve sürekli internet bağlantısı zorunluluğunu ortadan kaldırmayı hedefler.
+Eriora, özellikle görme engelli ve az gören bireylerin bilgisayarları ve dijital içerikleri bağımsız, hızlı ve verimli kullanabilmelerini sağlamak amacıyla geliştirilmektedir. Türkçe doğal seslendirme, akıllı metin işleme ve yerel yardımcı teknolojileri ortak bir altyapıda birleştirir. Temel işlevlerde ücretli API, abonelik ve sürekli internet bağlantısı zorunluluğunu ortadan kaldırmayı hedefler.
 
 ## Özellikler ve geliştirme durumu
 

@@ -84,8 +84,19 @@ class Registry:
                 self._engines[language]=self._factories[language]()
             return self._engines[language]
 
-def default_registry(device="auto",fast=False,litert_bundle=None,litert_cache_limit=4,graph_mode=None,graph_budget_mib=1024,litert_compact=False,adaptive=False,supervised=False):
+def default_registry(device="auto",fast=False,litert_bundle=None,litert_cache_limit=4,graph_mode=None,graph_budget_mib=1024,litert_compact=False,adaptive=False,supervised=False,resource_profile=None):
     r=Registry()
+    if resource_profile is not None:
+        if adaptive or supervised or device != "auto" or fast or graph_mode:
+            raise ValueError("Resource profile conflicts with explicit engine options")
+        from .resources import probe,plan_resources
+        import os
+        plan=plan_resources(probe(),resource_profile,litert_available=litert_bundle is not None,logical_cpus=os.cpu_count() or 1)
+        device="cpu" if plan.engine=="litert" else plan.engine
+        if plan.engine!="litert":litert_bundle=None
+        graph_budget_mib=plan.graph_budget_mib
+        graph_mode="bounded" if device=="cuda" and graph_budget_mib>0 else None
+        r.resource_plan=plan
     if adaptive:
         from .resources import probe,choose_engine
         selected=choose_engine(probe(),litert_bundle is not None)

@@ -19,6 +19,7 @@ def main():
     p.add_argument("--litert-compact",action="store_true")
     p.add_argument("--persistent-audio",action="store_true")
     p.add_argument("--adaptive",action="store_true")
+    p.add_argument("--resource-profile",choices=["balanced","performance","economy","gaming"],help="Opt-in engine selection and graph budget")
     p.add_argument("--supervised",action="store_true")
     p.add_argument("--local-tools-python",help="Explicit local Python with OCR/ONNX dependencies")
     p.add_argument("--toz-bundle",help="Verified local translation model directory")
@@ -31,11 +32,13 @@ def main():
     if args.litert_compact and not args.litert_bundle:p.error("--litert-compact requires --litert-bundle")
     if args.graph_mode and ((args.litert_bundle and not args.adaptive) or args.fast or args.device=="cpu" or args.benchmark):p.error("Graph mode requires native CUDA EMA; use scripts/benchmark-full-engine.py for benchmarks")
     if args.litert_bundle and not args.adaptive and (args.device not in ("auto","cpu") or args.fast):p.error("LiteRT prototype supports CPU only; --fast is EMA-only")
+    if args.resource_profile and (args.adaptive or args.supervised or args.device!="auto" or args.fast or args.graph_mode or args.benchmark):
+        p.error("Resource profile conflicts with explicit engine options or benchmark")
     if args.benchmark:
         if args.litert_bundle:p.error('Use scripts/benchmark-tts-lab.py for LiteRT benchmarks')
         from .benchmark import benchmark
         print(json.dumps(benchmark(args.device,args.fast),ensure_ascii=False,indent=2));return
-    registry=default_registry(args.device,args.fast,args.litert_bundle,args.litert_cache_limit,args.graph_mode,args.graph_budget_mib,args.litert_compact,args.adaptive,args.supervised)
+    registry=default_registry(args.device,args.fast,args.litert_bundle,args.litert_cache_limit,args.graph_mode,args.graph_budget_mib,args.litert_compact,args.adaptive,args.supervised,resource_profile=args.resource_profile)
     if args.gui:
         from .gui import launch
         assist=None

@@ -25,6 +25,12 @@ def wasapi_device(sd):
             return api["default_output_device"]
     raise RuntimeError("Shared WASAPI output unavailable")
 
+def next_buffer_target(target, initial, limit, step, starved, callback_frames=0):
+    """Bounded adaptation: recover quickly, decay slowly after clean speech."""
+    if starved:
+        return min(limit,max(target+step,callback_frames))
+    return max(initial,target-step)
+
 class PersistentAudio:
     def __init__(self,device=None,profile=None):
         import sounddevice as sd
@@ -40,7 +46,7 @@ class PersistentAudio:
         self.done=False;self.started=False;self.closed=False
         self.target=int(self.rate*self.profile.initial_ms/1000)
         self.limit=int(self.rate*self.profile.max_ms/1000)
-        self.starvations=0;self.underflows=0;self.first_dac=None;self.opens=0
+        self.starvations=0;self.underflows=0;self.first_dac=None;self.opens=0;self.clean_jobs=0;self.job_starvations=0;self.job_underflows=0
         self.last_dac=None;self.first_callback_ms=None;self.started_at=0.
         self.stream=sd.OutputStream(device=self.device,samplerate=self.rate,channels=self.channels,
             dtype="float32",latency=self.profile.latency,blocksize=0,
@@ -69,7 +75,7 @@ class PersistentAudio:
                 self.last_dac=float(time_info.outputBufferDacTime)+filled/self.rate
             if filled<frames and not self.done:
                 self.starvations+=1
-                self.target=min(self.limit,max(self.target+int(self.rate*.01),frames))
+                self.target=next_buffer_target(self.target,int(self.rate*self.profile.initial_ms/1000),self.limit,max(1,int(self.rate*.01)),True,frames)
                 self.started=False
             if self.done and not self.frames:self.active=False
             self.cv.notify_all()
@@ -78,6 +84,7 @@ class PersistentAudio:
         with self.cv:
             if self.closed:raise RuntimeError("Audio sink closed")
             self.generation+=1;self.buf.clear();self.frames=0
+            self.job_starvations=self.starvations;self.job_underflows=self.underflows
             self.active=True;self.paused=False;self.done=False;self.started=False
             self.first_dac=None;self.last_dac=None;self.first_callback_ms=None
             self.started_at=perf_counter() if started_at is None else started_at
@@ -120,7 +127,14 @@ class PersistentAudio:
                 if generation!=self.generation or self.closed:return False
                 if not self.active:
                     # PortAudio clock estimates scheduled DAC completion, not acoustics.
-                    if self.last_dac is None or self.stream.time>=self.last_dac:return True
+                    if self.last_dac is None or self.stream.time>=self.last_dac:
+                        if self.starvations==self.job_starvations and self.underflows==self.job_underflows:
+                            self.clean_jobs+=1
+                            if self.clean_jobs>=3:
+                                self.target=next_buffer_target(self.target,int(self.rate*self.profile.initial_ms/1000),self.limit,max(1,int(self.rate*.005)),False)
+                                self.clean_jobs=0
+                        else:self.clean_jobs=0
+                        return True
                 if not self.stream.active:raise RuntimeError("Audio device stopped")
                 self.cv.wait(.01)
         self.cancel();return False

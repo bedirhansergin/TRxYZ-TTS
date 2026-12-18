@@ -1,0 +1,42 @@
+{
+    "license":  "Apache-2.0",
+    "revision":  "13c431db0356b2f7fafb1247cd823ec0d777c820",
+    "files":  [
+                  {
+                      "path":  "text.onnx",
+                      "sha256":  "ad5d4885b5d218f63d976a6e562334ea0194aec54847a6c6482d328e784089f0",
+                      "size_bytes":  4806400
+                  },
+                  {
+                      "path":  "sound.onnx",
+                      "sha256":  "958364217360cecaa92dc5ff2170d19f3c9f6995fd5e61241ea4068971a46a59",
+                      "size_bytes":  18120655
+                  },
+                  {
+                      "path":  "decoder.onnx",
+                      "sha256":  "396c06a8e5711fd40bfd2c3f4f33851feb2ad07a86485833844e0ae8ff637b17",
+                      "size_bytes":  12031945
+                  },
+                  {
+                      "path":  "fp16/sound.onnx",
+                      "sha256":  "db50477b8693ca87155b0316d3ac2e5ae644c1a9346d77079287d455b615ff28",
+                      "size_bytes":  9635325
+                  },
+                  {
+                      "path":  "meta.json",
+                      "sha256":  "76627201405723633f5319a208ed7dea63c42acbf3ca997671bccdca9d9186b2",
+                      "size_bytes":  357
+                  },
+                  {
+                      "path":  "LICENSE",
+                      "sha256":  "5c9817c129b98e7bb966bca028c43c19107102ef8e03fe799bffb4354f4ef015",
+                      "size_bytes":  11356
+                  },
+                  {
+                      "path":  "NOTICE",
+                      "sha256":  "498684f051de6523c86c08b6f182f2d69b65df873ed260b96dbe802be4df94d3",
+                      "size_bytes":  1170
+                  }
+              ],
+    "source":  "https://huggingface.co/ozcancelik/ema-lightning-onnx"
+}

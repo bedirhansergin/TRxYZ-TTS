@@ -21,3 +21,26 @@ def probe():
         free=int(v.stdout.splitlines()[0].strip())
     except (OSError,ValueError,IndexError,subprocess.SubprocessError):free=None
     return Resources(free,ram,free is not None)
+
+@dataclass(frozen=True)
+class ResourcePlan:
+    engine: str
+    graph_budget_mib: int
+    cpu_threads: int
+    preload_optional: bool
+
+def plan_resources(r, profile="balanced", *, litert_available=False, logical_cpus=4):
+    """Opt-in advisory policy; no process or system settings are modified."""
+    if profile not in ("balanced", "performance", "economy", "gaming"):
+        raise ValueError("Unknown resource profile")
+    threads = max(1, int(logical_cpus))
+    low_ram = r.free_ram_mib is None or r.free_ram_mib < 2048
+    if profile in ("economy", "gaming") or low_ram:
+        return ResourcePlan("litert" if litert_available else "cpu", 0,
+                            min(threads, 2), False)
+    engine = choose_engine(r, litert_available)
+    if engine != "cuda":
+        return ResourcePlan(engine, 0, min(threads, 4), False)
+    cap = 1024 if profile == "performance" else 256
+    budget = min(cap, max(0, r.free_vram_mib - 2048))
+    return ResourcePlan(engine, budget, min(threads, 4), False)

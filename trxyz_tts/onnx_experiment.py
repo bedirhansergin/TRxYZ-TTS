@@ -2,12 +2,25 @@
 import time
 from statistics import median
 
-def make_session(path,device="cpu"):
+def make_session(path,device="cpu",*,threads=None,cuda_dll_dir=None):
     import onnxruntime as ort
     provider={"cpu":"CPUExecutionProvider","cuda":"CUDAExecutionProvider"}[device]
     if provider not in ort.get_available_providers():
         raise RuntimeError(provider+" unavailable")
     options=ort.SessionOptions()
+    if threads is not None:
+        if type(threads) is not int or threads < 1:
+            raise ValueError("Invalid ONNX thread count")
+        options.intra_op_num_threads=threads
+        options.inter_op_num_threads=1
+    if cuda_dll_dir is not None:
+        if device!="cuda":
+            raise ValueError("CUDA DLL directory requires CUDA")
+        from pathlib import Path
+        directory=Path(cuda_dll_dir).resolve(strict=True)
+        if not directory.is_dir():
+            raise ValueError("Expected CUDA DLL directory")
+        ort.preload_dlls(directory=str(directory))
     if device=="cuda":
         options.add_session_config_entry("session.disable_cpu_ep_fallback","1")
     session=ort.InferenceSession(str(path),sess_options=options,providers=[provider])

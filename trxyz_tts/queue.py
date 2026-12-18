@@ -1,7 +1,7 @@
 from dataclasses import dataclass
-from queue import Queue,Empty
+from queue import PriorityQueue,Empty
 from threading import Event,Thread,Condition
-import time
+from itertools import count
 
 @dataclass
 class Job:
@@ -14,7 +14,8 @@ class SpeechQueue:
     def __init__(self,play,on_error=lambda exc:None):
         self.play=play
         self.on_error=on_error
-        self._q=Queue()
+        self._q=PriorityQueue()
+        self._sequence=count()
         self._cv=Condition()
         self._paused=False
         self._current=None
@@ -22,15 +23,16 @@ class SpeechQueue:
         self._closed=False
         self._worker=Thread(target=self._run,daemon=True)
         self._worker.start()
-    def submit(self,text,mode="tr",replace=False):
+    def submit(self,text,mode="tr",replace=False,*,priority=0):
         if not text.strip(): return
+        if not isinstance(priority,int): raise TypeError("priority must be an integer")
         with self._cv:
             if self._closed: raise RuntimeError("Queue closed")
             if replace:
                 self.stop()
             job=Job(text,mode,Event())
             self._jobs.append(job)
-            self._q.put(job)
+            self._q.put((-priority,next(self._sequence),job))
     def pause(self):
         with self._cv: self._paused=True
     def resume(self):
@@ -47,10 +49,10 @@ class SpeechQueue:
             # Drop pending cancelled entries immediately, rather than make the
             # worker traverse thousands of obsolete requests.
             while True:
-                try:pending=self._q.get_nowait()
+                try:entry=self._q.get_nowait();pending=entry[2]
                 except Empty:break
                 if pending is None:
-                    self._q.task_done();self._q.put(None);break
+                    self._q.task_done();self._q.put(entry);break
                 if pending in self._jobs:self._jobs.remove(pending)
                 self._q.task_done()
             self._paused=False
@@ -60,10 +62,10 @@ class SpeechQueue:
             if self._closed:return
             self._closed=True
             self.stop()
-            self._q.put(None)
+            self._q.put((0,next(self._sequence),None))
     def _run(self):
         while True:
-            job=self._q.get()
+            job=self._q.get()[2]
             try:
                 if job is None:return
                 with self._cv:self._current=job

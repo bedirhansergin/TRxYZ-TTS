@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trxyz-tts"
+version = "0.2.0.dev0"
+description = "Turkish-first accessible TTS prototype"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+ema = ["ema-lightning", "sounddevice", "numpy"]
+windows = ["pywinauto", "pywin32", "Pillow", "pytesseract", "psutil"]
+build = ["pyinstaller"]
+litert = ["ai-edge-litert==2.4.1", "normalizer-tr==0.8.2", "numpy", "sounddevice"]
+onnx-experiment = ["onnxruntime", "numpy", "psutil"]
+
+[project.scripts]
+trxyz-tts = "trxyz_tts.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["trxyz_tts*"]
+
+[tool.setuptools.package-data]
+trxyz_tts = ["dictionary.json"]

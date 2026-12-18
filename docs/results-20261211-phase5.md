@@ -1,0 +1,12 @@
+# Phase 5 — 2026-12-11
+Experiment worktree only. Main, production TTS, existing global shortcuts and dictionary untouched. No paid API or external user-data transfer.
+## Persistent local assistant
+Private JSON-lines subprocess over stdin/stdout, bounded request/response sizes, sequential request IDs, offline flags, no text logging. Retains Toz ONNX sessions while running; OCR uses the same process. One-shot baseline 3412.47 ms; cold persistent 4560.29 ms; 12 warm translations median 256.70 ms, max 487.19 ms. Approximate 13.3x difference between single cold baseline and warm median; not a same-state comparison. Same worker verified across 12 translations and OCR, killed dedicated test worker and verified restart, explicit close and process exit verified. GUI has optional translation preload button and close cleanup; live buttons untested. No global activation.
+## Global shortcuts
+Win32 RegisterHotKey, Ctrl+Alt+Shift+F9 and F10 temporary lab-only bindings; duplicate registration refused, posted WM_HOTKEY message dispatched, unregistered and registered again, exit success. No physical keyboard event or low-level mouse hook, no existing shortcuts replaced, not registered in GUI/production. Actual desktop UIA reading remains gated on live provider test.
+## Pronunciation
+Added 21 common technical terms (USB, HDMI, SSD, HDD, NVDA, TTS, API, CLI, GUI, HTML, CSS, JSON, PDF, FPS, Wi-Fi, WASAPI, CUDA, ONNX, RTX, Escape, Enter). Preserved existing entries and custom overrides. URLs and email addresses excluded from dictionary and symbol substitutions. Currency symbols and degree notation handled in optional symbol stage. Existing 500-case regression plus new tests. No blanket phonetic-quality or ASR claim for new terms; user pronunciation preference still needs listening verification.
+## UI Automation
+Bounded selected text/value/document fallback, nearby password-ancestor checks; fail closed on ancestor query errors. Separate offscreen, non-activating WPF fixture failed to expose edit provider in this remote session. No real user-window content read. No claim of successful live selection. Global key dispatch and UIA are not linked pending live validation. No NVDA or visual model install.
+## Remaining
+Actual user-triggered shortcuts, clicked-word selection, NVDA, live UIA, magnifier OCR, local visual model, TensorRT/FP8/INT8, longer real stress and Windows installer remain pending.

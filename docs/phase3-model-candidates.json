@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-11",
+  "policy": "Optional dependencies and models, not redistributable by default",
+  "candidates": [
+    {
+      "id": "tensorrt-rtx",
+      "code": {
+        "version": "1.7.1.116",
+        "source": "https://pypi.org/project/tensorrt-rtx/",
+        "license": "NVIDIA proprietary software license",
+        "status": "metadata verified; no installation or performance verified"
+      },
+      "weights": null,
+      "data": null
+    },
+    {
+      "id": "toz-cevir-1",
+      "code": {
+        "source": "https://github.com/Toz-AI/toz-cevir",
+        "license": "Apache-2.0 declared by model author",
+        "revision": null
+      },
+      "weights": {
+        "source": "https://huggingface.co/TozAI/Toz-Cevir-1",
+        "revision": "6476d3e0b4b189891fcc07a262ec2d6473c69ae2",
+        "license": "Apache-2.0",
+        "status": "Pinned Q8 encoder/decoder/tokenizer downloaded and SHA256 verified; 12 real local test translations"
+      },
+      "data": {
+        "sources": [
+          "OPUS",
+          "HPLT"
+        ],
+        "license": null,
+        "status": "mixed terms; OpenSubtitles no explicit license per model card; do not redistribute"
+      }
+    },
+    {
+      "id": "whisper.cpp",
+      "code": {
+        "source": "https://github.com/ggml-org/whisper.cpp",
+        "license": "MIT",
+        "revision": "b5907",
+        "binary_sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b"
+      },
+      "weights": {
+        "source": "https://huggingface.co/ggerganov/whisper.cpp",
+        "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+        "license": "MIT (model card)",
+        "status": "Pinned weights and official b5907 Windows archive verified; 4 synthetic EMA transcripts tested",
+        "filename": "ggml-base-q5_1.bin",
+        "sha256": "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898"
+      },
+      "data": {
+        "license": null,
+        "status": "training data terms unverified"
+      }
+    },
+    {
+      "id": "vision",
+      "status": "not selected; VRAM contention and weight/data rights require review"
+    }
+  ]
+}

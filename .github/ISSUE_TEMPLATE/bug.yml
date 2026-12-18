@@ -1,0 +1,16 @@
+name: Hata bildirimi
+description: Yeniden üretilebilir hata bildirimi
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Yeniden üretme adımları
+      description: Kişisel metin, ses kaydı ve erişim anahtarı eklemeyin.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen ve gerçekleşen davranış
+    validations:
+      required: true

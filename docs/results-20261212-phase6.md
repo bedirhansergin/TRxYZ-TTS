@@ -1,0 +1,12 @@
+# Phase 6 — reading positions and accessibility
+Experiment branch only, based on be13c78. Existing TTS, shortcuts, main, and user browser profile unchanged.
+## Chrome position reading
+Chrome 158.0.8127.109, isolated headless context, CSS viewport coordinates and device scale factor 1.5. Four actual DOM range cases (inline bold, apostrophe name, nested span, hidden text) returned the expected word-to-paragraph-end text; paragraph mode returned the entire paragraph. Password input blocked. No user tabs read. Second run extracted actual fixture text "bugün yeni ayarlar hazır.", EMA CUDA generated 71040 samples / 48 kHz / 1.48 s, offline Whisper returned exact words (WER 0). Exit 0. Not a physical mouse event or installed extension/global hook. DOM adapter is opt-in for an authorized page; no support claim for all sites, iframes, editable fields, screen magnifier, or complex DOM layouts.
+## Native UIA
+Real standard Win32 Edit fixture in separate offscreen nonactivating process. Direct known HWND, UIA ValuePattern returned complete text; standard edit EM_GETSEL packed result with bounded SendMessageTimeout, no remote pointers, UTF-16 selection offset, snapshot consistency and password checks. Exact selected text TRxYZ returned, password field blocked, exit 0. WPF fixture remains unverified; no real user window data accessed. Native fallback is only for standard Edit controls, not a general desktop clicked-word adapter.
+## OCR
+Native Turkish OCR on eight synthetic images: scales 100/125/150/200%, dark/light contrast. All eight WER 0, first run 241.11 ms, subsequent 19.70–58.82 ms. Synthetic image scaling, not physical Windows magnifier or DPI capture.
+## Language
+Expanded Turkish vocabulary and ASCII variants; strong English function word evidence, imperative UI instructions, URLs/emails/paths ignored as evidence. Ambiguous short text defaults Turkish; explicit language modes preserved. Two initial English misclassifications fixed; 61 tests per environment, 60 passed, one skipped. Still heuristic, not a trained detector or word-level mixed-language model.
+## Remaining
+Physical shortcut event, app/global mouse integration, actual NVDA, general desktop TextPattern and clicked-word coordinates, local visual description, TensorRT/FP8/INT8, long stress and standalone installer pending. No paid API, no personal audio upload, no model files committed, no main merge or remote push.

@@ -1,0 +1,190 @@
+{
+    "schema":  1,
+    "reviewed":  "2026-12-11",
+    "policy":  "No model weights, training data, personal recordings, or external host code are redistributed. Unknown data rights are not cleared by a model license. Unknown revision or terms blocks redistribution.",
+    "components":  [
+                       {
+                           "id":  "ema-lightning",
+                           "status":  "existing runtime",
+                           "code":  {
+                                        "source":  "https://github.com/canberk7/ema-lightning",
+                                        "version":  "1.1.2",
+                                        "license":  "Apache-2.0"
+                                    },
+                           "weights":  {
+                                           "source":  "https://huggingface.co/canberkkkkkk/ema-lightning",
+                                           "revision":  "e7c96f2fc0ba843cd0f86e02786655bb56f50df8",
+                                           "license":  "Apache-2.0"
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "training data rights not verified"
+                                    }
+                       },
+                       {
+                           "id":  "ema-litert",
+                           "status":  "experimental",
+                           "code":  {
+                                        "source":  "https://huggingface.co/litert-community/EMA-Lightning-LiteRT/blob/03899defacb27443e922332cc713028a8b8a0c90/ema_host.py",
+                                        "revision":  "03899defacb27443e922332cc713028a8b8a0c90",
+                                        "license":  "Apache-2.0"
+                                    },
+                           "weights":  {
+                                           "source":  "https://huggingface.co/litert-community/EMA-Lightning-LiteRT",
+                                           "revision":  "03899defacb27443e922332cc713028a8b8a0c90",
+                                           "license":  "Apache-2.0",
+                                           "derived_from":  "canberkkkkkk/ema-lightning"
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "base model training data rights not verified"
+                                    }
+                       },
+                       {
+                           "id":  "normalizer-tr",
+                           "status":  "dependency",
+                           "code":  {
+                                        "source":  "https://pypi.org/project/normalizer-tr/0.8.2/",
+                                        "version":  "0.8.2",
+                                        "license":  "Apache-2.0"
+                                    },
+                           "weights":  null,
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "lexicon and source data terms require separate verification"
+                                    }
+                       },
+                       {
+                           "id":  "onnxruntime",
+                           "status":  "experiment only",
+                           "code":  {
+                                        "source":  "https://github.com/microsoft/onnxruntime",
+                                        "version":  "1.32.0",
+                                        "license":  "MIT"
+                                    },
+                           "weights":  null,
+                           "data":  null
+                       },
+                       {
+                           "id":  "ai-edge-litert",
+                           "status":  "optional dependency",
+                           "code":  {
+                                        "source":  "https://pypi.org/project/ai-edge-litert/2.4.1/",
+                                        "version":  "2.4.1",
+                                        "license":  "Apache-2.0"
+                                    },
+                           "weights":  null,
+                           "data":  null
+                       },
+                       {
+                           "id":  "VoiceStudio/RVC",
+                           "status":  "not integrated; not cleared for distribution",
+                           "code":  {
+                                        "source":  null,
+                                        "revision":  null,
+                                        "license":  null
+                                    },
+                           "weights":  {
+                                           "source":  null,
+                                           "revision":  null,
+                                           "license":  null
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "unverified"
+                                    }
+                       },
+                       {
+                           "id":  "VoxCPM2",
+                           "status":  "not integrated; not cleared for distribution",
+                           "code":  {
+                                        "source":  null,
+                                        "revision":  null,
+                                        "license":  null
+                                    },
+                           "weights":  {
+                                           "source":  null,
+                                           "revision":  null,
+                                           "license":  null
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "unverified"
+                                    }
+                       },
+                       {
+                           "id":  "Kokoro",
+                           "status":  "not integrated; not cleared for distribution",
+                           "code":  {
+                                        "source":  null,
+                                        "revision":  null,
+                                        "license":  null
+                                    },
+                           "weights":  {
+                                           "source":  null,
+                                           "revision":  null,
+                                           "license":  null
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "unverified"
+                                    }
+                       },
+                       {
+                           "id":  "Ahenk",
+                           "status":  "not integrated; not cleared for distribution",
+                           "code":  {
+                                        "source":  null,
+                                        "revision":  null,
+                                        "license":  null
+                                    },
+                           "weights":  {
+                                           "source":  null,
+                                           "revision":  null,
+                                           "license":  null
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "unverified"
+                                    }
+                       },
+                       {
+                           "id":  "trnorm",
+                           "status":  "not integrated; not cleared for distribution",
+                           "code":  {
+                                        "source":  null,
+                                        "revision":  null,
+                                        "license":  null
+                                    },
+                           "weights":  {
+                                           "source":  null,
+                                           "revision":  null,
+                                           "license":  null
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "unverified"
+                                    }
+                       },
+                       {
+                           "id":  "ema-decoder-onnx",
+                           "status":  "local experiment only",
+                           "code":  {
+                                        "source":  "https://github.com/canberk7/ema-lightning",
+                                        "version":  "1.1.2",
+                                        "license":  "Apache-2.0"
+                                    },
+                           "weights":  {
+                                           "source":  "https://huggingface.co/canberkkkkkk/ema-lightning",
+                                           "revision":  "e7c96f2fc0ba843cd0f86e02786655bb56f50df8",
+                                           "license":  "Apache-2.0",
+                                           "original_sha256":  "9595819b173f411340f63d11332695121a97f8bf1f6d8b6fef0b21cf99c7ad67",
+                                           "derived":  "ONNX export kept locally"
+                                       },
+                           "data":  {
+                                        "license":  null,
+                                        "status":  "base training data rights unverified; local test sentence synthetic"
+                                    }
+                       }
+                   ]
+}

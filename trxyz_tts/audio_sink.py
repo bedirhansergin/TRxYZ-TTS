@@ -172,15 +172,17 @@ class PersistentPlayback:
             # No arbitrary screen text, no disk persistence, no custom dictionary
             # content. Cached entries are bound to this engine instance.
             eligible=text in PHRASES and not user_dictionary().exists()
-            key=(id(engine),engine.sample_rate)
+            key=(engine,engine.sample_rate)
             if eligible:
                 existing=self.cache.get(text,key)
                 if existing is not None:
                     self.cache_hits+=1
                     return self.sink.push(token,existing,engine.sample_rate,ready)
+            if not ready():return False
             chunks=engine.stream(text);parts=[];size=0
             try:
                 for a in chunks:
+                    if not ready():return False
                     if not self.sink.push(token,a,engine.sample_rate,ready):return False
                     if eligible:
                         a=np.asarray(a,dtype="float32").reshape(-1)
@@ -188,6 +190,7 @@ class PersistentPlayback:
                         if size<=self.cache.max_bytes:parts.append(a.copy())
                         else:parts.clear();eligible=False
             finally:chunks.close()
+            if not ready():return False
             if eligible and parts:self.cache.put(text,key,np.concatenate(parts))
         else:
             with tempfile.TemporaryDirectory(prefix="trxyz-") as folder:

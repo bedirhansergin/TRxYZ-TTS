@@ -19,7 +19,7 @@ LITERALS = re.compile(r"(\b[vV]?\d+(?:\.\d+){3,}\b|\bv\d+(?:\.\d+)+\b|\b\d{1,2}:
 def contextual(s):
     s=identifiers(s,number)
     s=re.sub(r'(?<!\w)yüzde\s+(\d+(?:,\d+)?)',lambda m:'yüzde '+spoken_number(m.group(1).replace(',','')),s,flags=re.I)
-    s=re.sub(r'(?<![\w:])([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(?!\s+video\s+süresi)',lambda m:'saat '+number(int(m.group(1)))+' '+number(int(m.group(2)),),s)
+    s=re.sub(r'(?i)(?<![\w:])(saat\s+)?([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(?!\s+video\s+süresi)',lambda m:('saat ' if not m.group(1) else '')+number(int(m.group(2)))+' '+number(int(m.group(3)),),s)
     model_letters={'RTX':'ar ti eks','GTX':'ci ti eks','CPU':'si pi yu','GPU':'ci pi yu','USB':'yu es bi','HDMI':'eyç di em ay'}
     s=re.sub(r'\b(RTX|GTX|CPU|GPU|USB|HDMI)\s+(\d{3,5})\b',lambda m:model_letters[m.group(1).upper()]+' '+number(int(m.group(2))),s,flags=re.I)
     def clock(m):

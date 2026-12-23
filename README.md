@@ -34,6 +34,8 @@ EMA may fetch model files on first use. Prepare them before going offline. For G
 3. Choose **Sade** for everyday reading, **Ayrıntılı** to retain more punctuation or **Teknik** to pass text through Eriora unchanged. The voice can still normalize input.
 4. **Tanılama** previews routing and text preparation. It does not send the text to a service.
 
+After a page summary, **Ctrl+Alt+Q** reads the previous section and **Ctrl+Alt+E** reads the next section. **Ctrl+Alt+D** gives a detailed description of the focused visual or control.
+
 ## Project status
 
 The preview includes a pronunciation editor, language selection, queue controls and Turkish streaming. Windows content capture, translation, persistent audio and hardware acceleration are experimental. The separate Windows reader shares the text cleaner. Its system-wide shortcuts are not installed by this package. Keep your existing screen reader available.
@@ -49,3 +51,6 @@ The preview includes a pronunciation editor, language selection, queue controls 
 [Architecture](docs/architecture.md) · [Benchmarks](BENCHMARKS.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 Original code is licensed under Apache 2.0. Models, datasets and external packages have [separate terms](THIRD_PARTY_NOTICES.md). This repository includes no personal dictionaries or voice weights.
+
+
+Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.

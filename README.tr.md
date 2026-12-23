@@ -36,6 +36,8 @@ EMA ilk kullanımda model dosyalarını indirebilir. Çevrimdışı kullanmadan 
 3. **Sade** günlük okuma içindir. **Ayrıntılı** daha fazla işareti korur. **Teknik** metni Eriora katmanında olduğu gibi geçirir. Ses motoru kendi kurallarını uygulayabilir.
 4. **Tanılama** dil seçiminin gerekçesini ve örnek metin dönüşümünü gösterir. Bu işlem yereldir.
 
+Sayfa özeti oluşturulduktan sonra **Ctrl+Alt+Q** önceki bölümü, **Ctrl+Alt+E** sonraki bölümü okur. **Ctrl+Alt+D** imlecin üzerindeki görsel veya kontrolü ayrıntılı olarak betimler.
+
 ## Durum ve sınırlar
 
 Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akışı bulunur. Windows’tan metin alma, çeviri, sürekli ses çıkışı ve donanım hızlandırma deneyseldir. Ayrı Windows okuyucusuyla metin temizleme kodu ortaktır. Bu paket onun sistem genelindeki kısayollarını kurmaz. Günlük ekran okuyucunuzu kullanıma hazır tutun.
@@ -51,3 +53,6 @@ Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akı�
 [Mimari](docs/architecture.md) · [Ölçümler](BENCHMARKS.md) · [Yol haritası](ROADMAP.md) · [Katkı rehberi](CONTRIBUTING.md) · [Güvenlik](SECURITY.md)
 
 Özgün kod Apache 2.0 lisanslıdır. Modeller, veri kümeleri ve harici paketler [kendi koşullarına](THIRD_PARTY_NOTICES.md) tabidir. Kişisel sözlükler ve ses ağırlıkları depoya dahil edilmez.
+
+
+Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.

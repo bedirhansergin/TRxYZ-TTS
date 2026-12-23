@@ -30,3 +30,17 @@
 [Zemberek-NLP](https://github.com/ahmetaa/zemberek-nlp) yaklaşık 1.400 yıldızlı, Apache-2.0 lisanslı ve morfoloji, normalizasyon, sözcük üretimi ve bağımlılık çözümleme modülleriyle daha kapsamlıdır. Ancak Java ve Maven çalışma zamanı ister. Bu Windows Python kurulumunda Java/Maven yok ve Zemberek’i ayrı süreç olarak çalıştırmak ilk okuma gecikmesini, dağıtım boyutunu ve hata yüzeyini artırır.
 
 [Zeyrek](https://pypi.org/project/zeyrek/) Zemberek morfoloji yaklaşımının Python/Rust portudur. MIT lisanslıdır, Windows wheel’i vardır ve mevcut EMA/Piper Python sürecine doğrudan eklenir. Bu nedenle aynı metin yolunda iki analizörü çalıştırmak yerine Zeyrek seçildi. Zemberek’in normalizasyon veya sözcük üretimi modülleri için ayrıca doğrulanmış bir ihtiyaç oluşmadıkça Java bağımlılığı eklenmeyecek.
+[//]: # (TTS research appendix)
+
+## Güncel Türkçe TTS taraması · 23 Aralık 2026
+
+| Aday | Lisans | Bulgular | Eriora kararı |
+| --- | --- | --- | --- |
+| [EMA-TTS](https://huggingface.co/canberkkkkkk/ema-tts) | Apache-2.0 | 65M parametre, 48 kHz ve yayınlanan Türkçe değerlendirmede düşük WER/CER. | Mevcut EMA Lightning yoluyla karıştırılmadı. Ayrı ağırlık ve giriş hattı olarak sonraki karşılaştırma adayı. |
+| [FreyaTTS-small](https://huggingface.co/freyavoice/freya-tts-small) | Apache-2.0 | 183M parametre, 48 kHz, tek ses, yaklaşık 733 MB ağırlık. | Ayrı ortamda incelenecek. Günlük anında okuma için ilk parça süresi ve VRAM ölçülmeli. |
+| [Yazgı TTS 1](https://huggingface.co/erkamk/yazgi-tts-1) | Apache-2.0 | Sekiz ses ve sayılar/adresler için güçlü model kartı iddiaları. | Ağırlık indirilmedi. Gerçek cihaz ölçümü olmadan varsayılan yapılmadı. |
+| [Enpe AI TTS](https://huggingface.co/Enpeai/enpe-ai-tts) | Apache-2.0 | 26,3M parametre, dokuz ses, ONNX ve çevrimdışı tarayıcı hattı. | Küçük model adayı. Model kartı bağımsız dinlemeyle doğrulanmalı. |
+| [tiny-voca-turkish](https://huggingface.co/oddadmix/tiny-voca-turkish) | Kod Apache-2.0, eSpeak NG bağımlılığı GPL-3.0 | Küçük CPU modeli ve kapsamlı Türkçe sayı/ek normalizasyonu. | GPL bağımlılığı nedeniyle çekirdeğe eklenmedi. |
+| [Pocket TTS Turkish](https://huggingface.co/alperiox/pocket-tts-turkish) | Model koşulları ayrıca incelenmeli | CPU ve ses referansı gerektiren öğrenci model. | Günlük okuma için referans ses bağımlılığı nedeniyle varsayılan yapılmadı. |
+
+Bu turda Freya, Yazgı ve Enpe için metadata ve lisans taraması yapıldı. Ağırlık indirme ve üretim motoru değişikliği yapılmadı. Mevcut EMA 1.2.0 korunuyor.

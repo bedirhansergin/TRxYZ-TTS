@@ -56,3 +56,5 @@ Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akı�
 
 
 Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.
+
+Windows kısayol eşlemesi [windows_hotkeys.py](trxyz_tts/windows_hotkeys.py) içinde tek yerde tutulur. Üretim okuyucusundaki düşük seviye kanca bu eşlemeyi takip eder.

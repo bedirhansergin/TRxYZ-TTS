@@ -54,3 +54,5 @@ Original code is licensed under Apache 2.0. Models, datasets and external packag
 
 
 Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.
+
+The canonical Windows shortcut map is kept in [windows_hotkeys.py](trxyz_tts/windows_hotkeys.py) and mirrored by the production low-level hook.

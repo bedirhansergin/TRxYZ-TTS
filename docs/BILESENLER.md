@@ -20,3 +20,7 @@
 [TDK noktalama rehberi](https://yazim.tdk.gov.tr/content/09-noktalama-isaretleri.html) yazılı biçim için başvuru kaynağıdır. Konuşma girdisinde özel ad ve ek birleşebilir. Ekrandaki yazım korunur. [Windows erişilebilirlik arayüzleri](https://learn.microsoft.com/windows/win32/winauto) için yerel seçim deneyi yapıldı. MSAA, tarayıcılar, Office ve NVDA birlikte kullanım sonuçları henüz doğrulanmadı.
 
 [Önceki lisans envanteri](model-licenses.json) 11 Aralık tarihli anlık kayıttır. Güncel adaylar için bu notu da inceleyin.
+
+## Son ekleme
+
+[Zeyrek 1.1.0](https://pypi.org/project/zeyrek/) MIT lisanslı ve Windows üzerinde Python 3.13 ile kuruldu. Zeyrek-RS ikilisi yaklaşık 24 MB paket indirdi. Dört kısa örnekte ilk çözümleme yaklaşık 0,12–1,02 ms sürdü. Üretim yönlendiricisine yalnızca mevcut Türkçe kanıtı olan metinlerde isteğe bağlı morfoloji ipucu eklendi. İngilizce deneme cümlesi tekrar İngilizce kaldı. Zeyrek metni değiştirmiyor, yalnızca dil kararını destekliyor.

@@ -1,60 +1,51 @@
 # Eriora
 
-[Turkce / Turkish](README.tr.md) | [License](LICENSE) | [Roadmap](ROADMAP.md)
+[Türkçe](README.tr.md) · [Quick start](#quick-start) · [Accessibility](ACCESSIBILITY.md) · [Changelog](CHANGELOG.md) · [Apache 2.0](LICENSE)
 
-**A Turkish-first, offline, open-source speech and digital accessibility platform.**
+**Turkish-first speech and keyboard-driven reading for Windows.** Development preview.
 
-**Intelligence without barriers.**
+I’m a blind developer building Eriora on my own. When I read an update, I want to hear what changed. When I reach a checkbox, I need to know whether it’s checked. That distinction guides how I design and test this project.
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE) [![Development preview](https://img.shields.io/badge/status-development_preview-orange)](https://github.com/bedirhansergin/TRxYZ-TTS/releases)
+## What you hear
 
-Formerly TRxYZ-TTS. The Python package and CLI retain their existing names for compatibility.
+| On screen | Turkish speech input |
+| --- | --- |
+| • **Yeni güncelleme** | Yeni güncelleme |
+| Türkiye’nin | Türkiyenin |
+| ☑ Bildirimler | işaretli kutu Bildirimler |
+| 2560×1600 | iki bin beş yüz altmış çarpı bin altı yüz |
 
-## Mission
+Eriora prepares a separate copy for speech. The source stays intact. The engine can apply additional pronunciation rules. The examples show text processing, and audible results depend on the voice.
 
-Eriora aims to empower blind and low-vision people to use computers and digital content independently. It combines Turkish speech synthesis, language-aware text processing and local assistive technologies. Core functionality is designed to avoid mandatory paid APIs, subscriptions and continuous internet access.
+## Quick start
 
-## Features and maturity
-
-- Turkish speech synthesis through the independent EMA Lightning engine, text normalization, pronunciation dictionaries and conservative language routing.
-- Keyboard-oriented high-contrast GUI, speech queue, pause, resume and cancellation.
-- Experimental Windows UI Automation, selected-text reading, OCR and configurable hotkeys.
-- Experimental local translation, speech recognition, WASAPI audio, CUDA graphs, LiteRT and ONNX research.
-- Local resource management and privacy-oriented architecture.
-
-This is a development preview, not a production-ready screen reader. Bluetooth compatibility, end-to-end accessibility, visual descriptions and cross-platform support remain development goals. Offline use requires dependencies and models to be provisioned first.
-
-## Getting started
-
-Windows, Python 3.11-3.13 (CI targets):
+Use Windows and Python 3.11–3.13. From a checkout of this branch, run the following in PowerShell. The original TRxYZ-TTS package name is retained for compatibility.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python -m pip install -e ".[ema]"
+.\.venv\Scripts\python -m pip install -e ".[ema-preview,windows]"
 .\.venv\Scripts\python -m trxyz_tts --gui
 ```
 
-For CUDA, follow the official PyTorch installation instructions. EMA may download models on first use. Optional Windows integration dependencies are available through the windows extra.
+EMA may fetch model files on first use. Prepare them before going offline. For GPU support, follow the [PyTorch installation guide](https://pytorch.org/get-started/locally/). The interface is in Turkish.
+
+1. Paste text into the focused field. Press **Ctrl+Enter** to interrupt the current job and read it.
+2. Press **Escape** to stop. Use **Tab** and **Shift+Tab** to navigate.
+3. Choose **Sade** for everyday reading, **Ayrıntılı** to retain more punctuation or **Teknik** to pass text through Eriora unchanged. The voice can still normalize input.
+4. **Tanılama** previews routing and text preparation. It does not send the text to a service.
+
+## Project status
+
+The preview includes a pronunciation editor, language selection, queue controls and Turkish streaming. Windows content capture, translation, persistent audio and hardware acceleration are experimental. The separate Windows reader shares the text cleaner. Its system-wide shortcuts are not installed by this package. Keep your existing screen reader available.
+
+## Test and contribute
 
 ```powershell
-python -m unittest discover -s tests -v
-python -m trxyz_tts --help
+.\.venv\Scripts\python -m unittest discover -s tests -v
 ```
 
-See [experimental setup](docs/legacy-setup.md), [accessibility](ACCESSIBILITY.md), [benchmarks](BENCHMARKS.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+[Report a reading issue](https://github.com/bedirhansergin/TRxYZ-TTS/issues/new/choose) with a short invented example, the expected reading and what you heard. Please omit personal text, screenshots, recordings and logs. Feedback in Turkish or English is welcome.
 
-## Principles and vision
+[Architecture](docs/architecture.md) · [Benchmarks](BENCHMARKS.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-Accessibility, privacy, affordability, efficient resource use and transparent development guide this project. Our long-term vision includes screen reading, intelligent translation, visual descriptions and computer interaction, with future support for additional languages and platforms.
-
-## Architecture and feedback
-
-See [architecture](docs/architecture.md). Report bugs and accessibility barriers through [GitHub Issues](https://github.com/bedirhansergin/TRxYZ-TTS/issues). Turkish and English feedback is welcome.
-
-## Contributing
-
-Developers, accessibility specialists, linguists and users are welcome. See [contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md).
-
-## License
-
-Apache-2.0 applies to original project code. Third-party models, datasets and dependencies retain their own terms. Model weights and personal recordings are not distributed.
+Original code is licensed under Apache 2.0. Models, datasets and external packages have [separate terms](THIRD_PARTY_NOTICES.md). This repository includes no personal dictionaries or voice weights.

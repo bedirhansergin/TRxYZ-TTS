@@ -28,7 +28,42 @@ class StreamSafety(unittest.TestCase):
         playback.sink = Sink()
         engine = Engine()
         with patch('trxyz_tts.pronunciation.user_dictionary', return_value=Path('nonexistent-test-dictionary.json')):
-            self.assertFalse(playback._play_segment(engine, 'Motor haz\u0131r', 1, lambda: state['ready']))
+            self.assertFalse(playback._play_segment(engine, 'Motor haz\u0131r', 1, lambda: state['ready'], playback.cache))
         self.assertTrue(state['closed'])
         self.assertEqual(playback.sink.count, 1)
         self.assertEqual(playback.cache.size, 0)
+
+    def test_restart_threshold_above_half_capacity(self):
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy missing")
+        from collections import deque
+        from threading import Condition
+        from types import SimpleNamespace
+        from trxyz_tts.audio_sink import PersistentAudio
+        sink = PersistentAudio.__new__(PersistentAudio)
+        sink.np = np
+        sink.stream = SimpleNamespace(active=True)
+        sink.rate = 1000
+        sink.cv = Condition()
+        sink.buf = deque()
+        sink.closed = False
+        sink.generation = 0
+        sink.limit = 200
+        sink.target = 160
+        token = sink.begin()
+        output = np.empty((20, 1))
+        def callback(timeout):
+            self.assertEqual(sink.frames, sink.limit)
+            sink._callback(output, 20, SimpleNamespace(outputBufferDacTime=1),
+                           SimpleNamespace(output_underflow=False))
+            self.assertEqual(sink.frames, 180)
+        with patch.object(sink.cv, "wait", side_effect=callback):
+            self.assertTrue(sink.push(token, np.arange(120), 1000))
+            self.assertTrue(sink.push(token, np.arange(120, 220), 1000))
+        self.assertEqual(sink.frames, 200)
+        np.testing.assert_array_equal(output[:, 0], np.arange(20))
+        np.testing.assert_array_equal(np.concatenate(sink.buf), np.arange(20, 220))
+        sink.cancel()
+        self.assertFalse(sink.push(token, np.ones(10), 1000))

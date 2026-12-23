@@ -99,16 +99,23 @@ class PersistentAudio:
             n=round(len(a)*self.rate/source_rate)
             if n:a=self.np.interp(self.np.arange(n)*source_rate/self.rate,self.np.arange(len(a)),a).astype("float32")
             else:return True
-        for i in range(0,len(a),max(1,self.limit//2)):
-            part=a[i:i+max(1,self.limit//2)].copy()
-            while True:
-                if not ready():return False
-                with self.cv:
-                    if self.closed or generation!=self.generation:return False
-                    if self.frames+len(part)<=self.limit:
-                        self.buf.append(part);self.frames+=len(part);self.cv.notify_all();break
-                    if not self.stream.active:raise RuntimeError("Audio device stopped")
+        offset = 0
+        while offset < len(a):
+            if not ready():return False
+            with self.cv:
+                if self.closed or generation!=self.generation:return False
+                if not self.stream.active:raise RuntimeError("Audio device stopped")
+                # Never wait with unused space: the callback may need a full
+                # buffer to restart after repeated starvation.
+                free = self.limit - self.frames
+                if free <= 0:
                     self.cv.wait(.02)
+                    continue
+                part = a[offset:offset + free].copy()
+                self.buf.append(part)
+                self.frames += len(part)
+                offset += len(part)
+                self.cv.notify_all()
         return True
 
     def finish(self,generation,ready=lambda:True):
@@ -143,36 +150,39 @@ class PersistentPlayback:
         self.cache=StockAudioCache()
         self.cache_hits=0
     def __call__(self,job,ready):
-        import numpy as np
-        import tempfile,wave
-        from pathlib import Path
-        from .mixed_language import spoken_plan
-        plan=spoken_plan(job.text,job.mode)
+        from .audio_cache import StockAudioCache
+        from .mixed_language import segments
+        plan=segments(job.text,job.mode)
         if not plan or not ready():return
         if self.sink is None:self.sink=PersistentAudio()
+        pending = StockAudioCache(self.cache.max_bytes)
         token=self.sink.begin()
         try:
             for lang,text in plan:
                 if not ready():return
                 engine=self.registry.engine(text,lang)
-                if not self._play_segment(engine,text,token,ready):return
-            self.sink.finish(token,ready)
+                if not self._play_segment(engine,text,token,ready,pending):return
+            # Publish only after the whole job reached the device.
+            if self.sink.finish(token,ready) and ready():
+                for (phrase, key), audio in pending.items.items():
+                    self.cache.put(phrase, key, audio)
         except Exception:
             self.sink.close();self.sink=None
             raise
         finally:
             if self.sink:self.sink.cancel()
-    def _play_segment(self,engine,text,token,ready):
+    def _play_segment(self,engine,text,token,ready,pending):
         import numpy as np
         import tempfile,wave
         from pathlib import Path
+        from .turkish import profile_setting
         from .audio_cache import PHRASES
         from .pronunciation import user_dictionary
         if hasattr(engine,"stream"):
             # No arbitrary screen text, no disk persistence, no custom dictionary
             # content. Cached entries are bound to this engine instance.
             eligible=text in PHRASES and not user_dictionary().exists()
-            key=(engine,engine.sample_rate)
+            key=(engine,engine.sample_rate,profile_setting.get())
             if eligible:
                 existing=self.cache.get(text,key)
                 if existing is not None:
@@ -191,7 +201,7 @@ class PersistentPlayback:
                         else:parts.clear();eligible=False
             finally:chunks.close()
             if not ready():return False
-            if eligible and parts:self.cache.put(text,key,np.concatenate(parts))
+            if eligible and parts:pending.put(text,key,np.concatenate(parts))
         else:
             with tempfile.TemporaryDirectory(prefix="trxyz-") as folder:
                 p=Path(folder)/"speech.wav";engine.save(text,p)

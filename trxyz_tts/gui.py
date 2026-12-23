@@ -8,7 +8,7 @@ from .playback import playback
 
 def launch(registry,persistent_audio=False,assist=None):
     root=tk.Tk()
-    root.title("TRxYZ-TTS")
+    root.title("Eriora")
     root.configure(bg="black")
     root.option_add("*Background","black")
     root.option_add("*Foreground","white")
@@ -16,7 +16,7 @@ def launch(registry,persistent_audio=False,assist=None):
     root.option_add("*Font",("Segoe UI",14))
     root.option_add("*highlightColor","white")
     root.option_add("*highlightThickness",2)
-    root.geometry("740x560")
+    root.geometry("820x680")
     errors=Queue()
     notices=Queue()
     assist_results=Queue()
@@ -41,17 +41,42 @@ def launch(registry,persistent_audio=False,assist=None):
         if player:player.stop()
     status=tk.StringVar(value="Hazır")
     text=tk.Text(root,height=7,wrap="word",takefocus=True)
-    tk.Label(root,text="Okunacak metin").pack(anchor="w")
+    tk.Label(root,text="Okunacak metin • Ctrl+Enter hemen okur, Escape durdurur").pack(anchor="w")
     text.pack(fill="both",expand=True,padx=8,pady=4)
+    def move_focus(event):
+        target=text.tk_focusPrev() if event.state & 1 else text.tk_focusNext()
+        target.focus_set()
+        return "break"
+    text.bind("<Tab>",move_focus)
+    text.bind("<Shift-Tab>",move_focus)
     mode=tk.StringVar(value="tr")
     tk.Label(root,text="Dil:").pack(anchor="w")
     for val,label in [("tr","Türkçe"),("auto","Otomatik"),("en","İngilizce")]:
         tk.Radiobutton(root,text=label,value=val,variable=mode,selectcolor="black",activeforeground="white",activebackground="black").pack(anchor="w")
+    profile=tk.StringVar(value="normal")
+    options=tk.Frame(root)
+    options.pack(fill="x")
+    for key,title in (("normal","Sade"),("detail","Ayrıntılı"),("technical","Teknik")):
+        tk.Radiobutton(options,text=title,variable=profile,value=key,selectcolor="black").pack(side="left")
+    def diagnose():
+        from .language import explain
+        from .turkish import spoken_tr
+        from time import perf_counter
+        raw=text.get("1.0","end-1c")
+        start=perf_counter()
+        lang,reason=explain(raw,mode.get())
+        try:
+            value=spoken_tr(raw,profile=profile.get()) if lang=="tr" else raw
+            elapsed=(perf_counter()-start)*1000
+            messagebox.showinfo("Eriora • Tanılama",f"{lang} — {reason}\nMetin hazırlama {elapsed:.2f} ms\n{value[:300]}")
+        except Exception as exc:
+            messagebox.showerror("Tanılama",str(exc))
+    tk.Button(options,text="Tanılama",command=diagnose).pack(side="left")
     buttons=tk.Frame(root);buttons.pack(fill="x")
     def speak():
         nonlocal assist_epoch
         assist_epoch+=1
-        q.submit(text.get("1.0","end-1c"),mode.get());status.set("Sıraya eklendi")
+        q.submit(text.get("1.0","end-1c"),mode.get(),profile=profile.get());status.set("Sıraya eklendi")
     def preload():
         if warming.is_set():return
         warming.set();status.set("Motor hazırlanıyor")
@@ -65,7 +90,7 @@ def launch(registry,persistent_audio=False,assist=None):
             finally:warming.clear()
         Thread(target=work,daemon=True).start()
     tk.Button(buttons,text="Motoru hazırla",command=preload).pack(side="left",padx=3)
-    for label,cmd in [("Oku",speak),("Duraklat",pause_reading),("Devam",resume_reading),("Durdur",stop_reading)]:
+    for label,cmd in [("Sıraya ekle",speak),("Duraklat",pause_reading),("Devam",resume_reading),("Durdur",stop_reading)]:
         tk.Button(buttons,text=label,command=cmd,activebackground="#333333",activeforeground="white").pack(side="left",padx=3)
     if assist:
         localrow=tk.Frame(root);localrow.pack(fill="x")
@@ -140,7 +165,7 @@ def launch(registry,persistent_audio=False,assist=None):
     root.bind("<Escape>",lambda e:stop_reading())
     def read_latest(event=None):
         stop_reading()
-        q.submit(text.get("1.0","end-1c"),mode.get(),replace=True)
+        q.submit(text.get("1.0","end-1c"),mode.get(),replace=True,profile=profile.get())
         status.set("En son okuma sıraya eklendi")
         return "break"
     root.bind("<Control-Return>",read_latest)

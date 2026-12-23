@@ -8,6 +8,7 @@ class Job:
     text:str
     mode:str
     cancelled:Event
+    profile:str="normal"
 
 class SpeechQueue:
     """Single worker; cancellation cooperative, pause before next chunk."""
@@ -22,13 +23,13 @@ class SpeechQueue:
         self._closed=False
         self._worker=Thread(target=self._run,daemon=True)
         self._worker.start()
-    def submit(self,text,mode="tr",replace=False):
+    def submit(self,text,mode="tr",replace=False,profile="normal"):
         if not text.strip(): return
         with self._cv:
             if self._closed: raise RuntimeError("Queue closed")
             if replace:
                 self.stop()
-            job=Job(text,mode,Event())
+            job=Job(text,mode,Event(),profile)
             self._jobs.append(job)
             self._q.put(job)
     def pause(self):
@@ -68,6 +69,8 @@ class SpeechQueue:
                 if job is None:return
                 with self._cv:self._current=job
                 if self.wait_ready(job):
+                    from .turkish import profile_setting
+                    profile_setting.set(job.profile)
                     try:self.play(job,lambda:self.wait_ready(job))
                     except Exception as exc:
                         try:self.on_error(exc)

@@ -1,0 +1,56 @@
+"""Turkish spoken forms. Never use the result as display text."""
+import re
+from contextvars import ContextVar
+
+profile_setting = ContextVar("profile", default="normal")
+from .eriora_text import clean, map_prose, identifiers
+from .normalize import number, spoken_number, normalize_tr
+from .pronunciation import normalize
+from .symbols import spoken_symbols
+
+UNITS = {"TL":"Türk lirası", "kg":"kilogram", "Hz":"hertz", "GB":"gigabayt",
+         "MB":"megabayt", "KB":"kilobayt", "km":"kilometre", "cm":"santimetre"}
+SUFFIX = re.compile(
+    r"\b([A-ZÇĞİÖŞÜ][^\W\d_]*|\d{1,12})['’‘´ʼ＇`]"
+    r"((?:[ndt]?[ae]|[ndt][ae]n|[ny]?[ıiuü]n?|y[ae]|n[ıiuü]n|[ıiuü]?nc[ıiuü]|l[ae]r|yl[ae]|d[ıiuü]r))\b")
+LITERALS = re.compile(r"(\b[vV]?\d+(?:\.\d+){3,}\b|\bv\d+(?:\.\d+)+\b|\b\d{1,2}:\d{2}\b|\b\d+/\d+\b)")
+
+
+def contextual(s):
+    s=identifiers(s,number)
+    def clock(m):
+        a,b=map(int,m.group(1,2))
+        if b>=60: return m[0]
+        if m[3]: return number(a)+" dakika "+number(b)+" saniye"+m[3]
+        if a>=24: return m[0]
+        return ("" if m[0].lower().startswith("saat") else "saat ")+number(a)+(" "+spoken_number(m[2]) if b else "")
+    s=re.sub(r"(?i)\b(?:saat\s+)?(\d{1,2}):(\d{2})(?![:\d])(\s+video süresi)?",clock,s)
+    s=re.sub(r"\b(\d{1,4}(?:,\d+)?)/(\d{1,4})(?= puan\b)",r"\2 üzerinden \1",s)
+    s=re.sub(r"\b(\d+)\s*Mbps\b",r"saniyede \1 megabit",s)
+    s=re.sub(r"\b(\d{1,3}(?:\.\d{3})+)(?= TL\b)",lambda m:m[0].replace(".",""),s)
+    s=re.sub(r"(?<=\d)\s*("+"|".join(UNITS)+r")\b",lambda m:" "+UNITS[m[1]],s)
+    s=re.sub(r"\b3/4 litre\b","dörtte üç litre",s)
+    return s.replace("☑","işaretli kutu").replace("☐","işaretsiz kutu")
+
+
+def spoken_tr(text, dictionary=None, profile=None, *, expand=True):
+    profile=profile or profile_setting.get()
+    if profile=="technical": return text
+    def prose(s):
+        def join(m):
+            stem,ending=m.groups()
+            if stem.isdecimal():
+                stem=number(int(stem))
+                if stem.endswith("dört") and ending[0] in "ıiuü":
+                    stem=stem[:-1]+"d"
+            else:
+                stem=normalize(stem,dictionary)
+            return stem+ending
+        s=SUFFIX.sub(join,contextual(s))
+        s=spoken_symbols(s)
+        if not expand:
+            from .frontend import prepare_ema_text
+            return prepare_ema_text(s,dictionary)
+        return "".join(v if i%2 else normalize_tr(v,dictionary)
+                       for i,v in enumerate(LITERALS.split(s)) if v)
+    return map_prose(clean(text,profile),lambda s:re.sub(" +"," ",prose(s))).strip()

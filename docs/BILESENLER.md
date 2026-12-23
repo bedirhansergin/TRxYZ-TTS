@@ -24,3 +24,9 @@
 ## Son ekleme
 
 [Zeyrek 1.1.0](https://pypi.org/project/zeyrek/) MIT lisanslı ve Windows üzerinde Python 3.13 ile kuruldu. Zeyrek-RS ikilisi yaklaşık 24 MB paket indirdi. Dört kısa örnekte ilk çözümleme yaklaşık 0,12–1,02 ms sürdü. Üretim yönlendiricisine yalnızca mevcut Türkçe kanıtı olan metinlerde isteğe bağlı morfoloji ipucu eklendi. İngilizce deneme cümlesi tekrar İngilizce kaldı. Zeyrek metni değiştirmiyor, yalnızca dil kararını destekliyor.
+
+## Zemberek ve Zeyrek kararı
+
+[Zemberek-NLP](https://github.com/ahmetaa/zemberek-nlp) yaklaşık 1.400 yıldızlı, Apache-2.0 lisanslı ve morfoloji, normalizasyon, sözcük üretimi ve bağımlılık çözümleme modülleriyle daha kapsamlıdır. Ancak Java ve Maven çalışma zamanı ister. Bu Windows Python kurulumunda Java/Maven yok ve Zemberek’i ayrı süreç olarak çalıştırmak ilk okuma gecikmesini, dağıtım boyutunu ve hata yüzeyini artırır.
+
+[Zeyrek](https://pypi.org/project/zeyrek/) Zemberek morfoloji yaklaşımının Python/Rust portudur. MIT lisanslıdır, Windows wheel’i vardır ve mevcut EMA/Piper Python sürecine doğrudan eklenir. Bu nedenle aynı metin yolunda iki analizörü çalıştırmak yerine Zeyrek seçildi. Zemberek’in normalizasyon veya sözcük üretimi modülleri için ayrıca doğrulanmış bir ihtiyaç oluşmadıkça Java bağımlılığı eklenmeyecek.

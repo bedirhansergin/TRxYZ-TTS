@@ -16,6 +16,12 @@ def explain(text,mode="auto"):
     text=re.sub(r"(?i:https?://[^\s]+|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}|\b[A-Z]:\\[^\s]+)"," ",text)
     lower=text.lower().replace("\u0307","")
     words=re.findall(r"[^\W\d_]+",lower,re.UNICODE)
+    try:
+        from .turkish_morphology import turkish_hint
+        if turkish_hint(text):
+            return "tr","Türkçe morfoloji ipucu"
+    except Exception:
+        pass
     if re.search(r"(?i)\w[’'](?:da|de|dan|den|nin|nın|nu[n]?|nün|ya|ye)\b", lower):return "tr","Türkçe ek"
     if any(c in lower for c in "çğıöşü") or any(w in TR or w in TR_ASCII for w in words):return "tr","Türkçe sözcük veya harf"
     if len(words)>=3 and sum(w in EN_STRONG for w in words)>=2:return "en","İngilizce cümle"

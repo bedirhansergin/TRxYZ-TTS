@@ -15,3 +15,16 @@ Windows, Python 3.13, RTX 5060 Laptop GPU, Torch 2.11.0+cu130. Local cached mode
 A single run per environment cannot isolate the effect of the model library from the normalizer or system load. The p99 estimate is particularly sensitive to the small sample size. RSS and allocated CUDA memory rounded to 1,559 MiB and 41 MiB at both checkpoints in both processes. Long-term stability and listening quality remain open.
 
 Reproduce in each prepared environment with `python scripts/first-chunk.py`. No audio files or screen content are required. Compare identical hardware and power settings. Keep the current engine until listening and latency tests support a change.
+
+## OCR and pronunciation, 24 December 2026
+
+Synthetic screens rendered with known text, Windows OCR (Turkish), CPU. Letter case and dash style are ignored because they are not audible.
+
+| Full-page test, 99 paragraphs | Character error | Paragraphs with an error | Median time |
+| --- | --- | --- | --- |
+| Previous single reading | 2.44% | 51 | 56 ms |
+| Enlarged second reading | 0.29% | 13 | 70–87 ms |
+
+The page test mixes six font and colour styles with sentences used during development and sentences kept apart. On 96 separate single-line images the merge step alone went from 7.60% to 0.92%. The gap recovery was tuned after seeing an error in that second set, so treat the final figure as optimistic. Photos, handwriting and stylised text were not measured. A misread such as `969` for `%9` remains.
+
+Pronunciation: 309 English words spoken by EMA and transcribed by whisper.cpp base (English). Read as written, 168 were recognized. With the respelling dictionary, 206 were. Recognition of single words is noisy, so this is a comparison between two spellings and not an intelligibility score. No human listening test was done.

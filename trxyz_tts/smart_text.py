@@ -223,7 +223,8 @@ def enrich(p, number, emoji=True):
         p = re.sub(r"(?:⭐\ufe0f?){2,10}|★{2,10}", lambda m: " " + number(len(m[0].replace("\ufe0f", ""))) + " yıldız ", p)
         p = re.sub("(" + PICTURE + r")\1{1,}(?!\u200d|[\U0001F3FB-\U0001F3FF])",
                    lambda m: m[1] + " " + number(len(m[0]) // len(m[1])) + " kez ", p)
-    p = re.sub(r"(?<=\S)[ \t]+[•·|][ \t]+(?=\S)", ", ", p)
+    # Separators and breadcrumbs: Ayarlar > Gizlilik is a pause, 5 > 3 stays a comparison.
+    p = re.sub(r"(?<=\S)[ \t]+[•·|»›][ \t]+(?=\S)|(?<=[^\W\d_]{2})[ \t]+>[ \t]+(?=[^\W\d_]{2})", ", ", p)
     # The engine names a parenthesis next to a number; in a sentence it is only a pause.
     p = re.sub(r"[ \t]+\((?=[^()\n]*\d)(?=[^()\n]*[^\W\d_]{3})([^()\n]{4,120})\)(\s*[.,;:!?]|\s*$)?",
                lambda m: ", " + m[1].strip() + (m[2] if m[2] is not None else ","), p)

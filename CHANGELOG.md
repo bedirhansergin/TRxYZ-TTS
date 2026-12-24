@@ -2,6 +2,9 @@
 
 ## Unreleased · Eriora integration
 
+- Lines on which the Windows readings disagree, and all lines with digits, get a second opinion from PP-OCRv5 (optional, offline, CPU). The two readings are merged letter by letter. Digits of two readings are never mixed.
+- Very small text that Windows reads only in pieces is found and read by PP-OCRv5. See [measurements](BENCHMARKS.md).
+- `scripts/get_ppocr.py` downloads the two model files when you run it and checks their SHA-256. Without them nothing changes.
 - Windows OCR now reads the chosen paragraph again at two enlarged scales and merges the readings word by word. Skipped words, often numbers, are recovered. See [measurements](BENCHMARKS.md).
 - Breadcrumb separators such as `Ayarlar > Gizlilik` are read as a pause.
 - Checked loanword respellings with EMA audio and a local recognizer. One entry was corrected and one removed.

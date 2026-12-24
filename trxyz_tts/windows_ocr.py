@@ -4,6 +4,11 @@ from pathlib import Path
 
 from .ocr_text import reread
 
+try:
+    from . import line_ocr
+except ImportError:  # numpy or Pillow is not installed
+    line_ocr = None
+
 
 async def read_lines(image, engine):
     from winrt.windows.graphics.imaging import BitmapAlphaMode, BitmapPixelFormat, SoftwareBitmap
@@ -30,7 +35,8 @@ async def read_lines(image, engine):
 
 
 async def recognize(path, language="tr", careful=True):
-    """`careful` reads the text area again, enlarged, and merges the readings word by word."""
+    """`careful` reads the text area again, enlarged, and merges the readings word by word.
+    Doubtful lines get a second opinion from PP-OCRv5 when its model files are installed."""
     from PIL import Image
     from winrt.windows.globalization import Language
     from winrt.windows.media.ocr import OcrEngine
@@ -45,7 +51,8 @@ async def recognize(path, language="tr", careful=True):
     lines = await read_lines(image, engine)
     if careful and lines:
         heights = sorted(l["rect"][3] - l["rect"][1] for l in lines)
-        again = await reread(image, [l["rect"] for l in lines], heights[len(heights) // 2], lambda part: read_lines(part, engine), lines)
+        expert = (lambda im, ls: line_ocr.second_opinion(im, ls, language == "tr")) if line_ocr and line_ocr.ready() else None
+        again = await reread(image, [l["rect"] for l in lines], heights[len(heights) // 2], lambda part: read_lines(part, engine), lines, expert)
         lines = again or lines
     return {"text": " ".join(l["text"] for l in lines), "lines": [l["text"] for l in lines], "language": language}
 

@@ -28,3 +28,18 @@ Synthetic screens rendered with known text, Windows OCR (Turkish), CPU. Letter c
 The page test mixes six font and colour styles with sentences used during development and sentences kept apart. On 96 separate single-line images the merge step alone went from 7.60% to 0.92%. The gap recovery was tuned after seeing an error in that second set, so treat the final figure as optimistic. Photos, handwriting and stylised text were not measured. A misread such as `969` for `%9` remains.
 
 Pronunciation: 309 English words spoken by EMA and transcribed by whisper.cpp base (English). Read as written, 168 were recognized. With the respelling dictionary, 206 were. Recognition of single words is noisy, so this is a comparison between two spellings and not an intelligibility score. No human listening test was done.
+
+### PP-OCRv5 as a second opinion
+
+Same method, new sentences and fonts. Models: `latin_PP-OCRv5_mobile_rec` and `PP-OCRv5_mobile_det` on onnxruntime, CPU.
+
+| Test | Windows, enlarged second reading | With PP-OCRv5 |
+| --- | --- | --- |
+| Unseen difficult lines, 160 images (JPEG, blur, scaling, patterns, 9 px) | 9.36% | 1.34% |
+| Full pages, 11–26 px, 99 paragraphs | 0.11%, 11 with an error | 0.01%, 1 with an error |
+| Full pages, 10–11 px, 72 paragraphs | 46.40%, 63 with an error | 1.69%, 33 with an error |
+| English lines, 32 images | 0.24%, 3 with an error | 0%, 0 with an error |
+
+The first row was measured before the last corrections, so no tuning had seen it. The small-text pages were used to develop the row finding and are optimistic. PP-OCRv5 alone was worse than Windows on easy lines (0.76% against 0.39%), which is why the readings are merged.
+
+Median time for a paragraph rose by about 60 to 120 ms at normal sizes. Very small text takes about 0.6 s, up to 1 s. No text was invented on 12 pictures without text. Photos, handwriting and real applications were not measured systematically.

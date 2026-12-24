@@ -73,6 +73,7 @@ def fuse(passes, seen=()):
     rough = [[w for line in seen for w in line["words"]]]
     others = [[w for line in p for w in line["words"]] for p in passes[1:]]
     out = []
+    everyone = [[l for l in p] for p in (*passes[1:], seen)]
     for line in passes[0]:
         words = []
         for word in line["words"]:
@@ -86,8 +87,25 @@ def fuse(passes, seen=()):
                         readings.append(hits[0]["text"])
             words.append({**word, "text": choose(readings)})
         words = _restore(line, words, others + rough)
-        out.append({**line, "words": words, "text": repair(" ".join(w["text"] for w in words))})
+        text = repair(" ".join(w["text"] for w in words))
+        out.append({**line, "words": words, "text": text, "sure": not re.search(r"\d", text) and not _hole(line, words) and all(_heard(_row(line, p)) == _heard(text) for p in everyone)})
     return out
+
+
+def _hole(line, words):
+    """A gap wide enough to hide a word that every pass skipped."""
+    tall = line["rect"][3] - line["rect"][1]
+    return any(b["rect"][0] - a["rect"][2] > 1.1 * tall for a, b in zip(words, words[1:]))
+
+
+def _row(line, lines):
+    """What another pass read in the same place."""
+    l, t, r, b = line["rect"]
+    return repair(" ".join(w["text"] for o in lines if t < (o["rect"][1] + o["rect"][3]) / 2 < b and o["rect"][0] < r and o["rect"][2] > l for w in o["words"]))
+
+
+def _heard(text):
+    return re.sub(r"[\s–—-]+", " ", text.replace("I", "ı").replace("İ", "i").lower()).strip()
 
 
 def repair(text):
@@ -96,11 +114,16 @@ def repair(text):
     text = re.sub(r"(?<=[a-zçğıöşü])•(?=[a-zçğıöşü])", "", text)
     text = re.sub(r"\bVV(?=[a-zçğıöşü])", "W", text)
     text = re.sub(r"(?<=\d)[Oo](?=\d)|(?<=\d[.,:])[Oo](?=\d)", "0", text)
+    text = re.sub(r"(?<=\d)[Oo](?=\s?(?:TL|₺|USD|EUR|€|\$|kg|km|MB|GB)\b)|(?<=\d,\d)[Oo]\b", "0", text)
     text = re.sub(r"(?<=\d)[lI](?=\d)", "1", text)
+    text = re.sub(r"(?<=\d['’])1(?!\d)", "i", text)
     text = re.sub(r"(?<=\d)[ \t]*:[ \t]*(?=[0-5]\d\b)", ":", text)
     text = re.sub(r"(?<=\w) (?=['’](?:[dt][ae]n?|[yn]?[ae]|[yn]?[ıiuü]n?|l[ae]r\w*)\b)", "", text)
     text = re.sub(r"(?<=\d), (?=\d\d ?(?:TL|₺))", ",", text)
     if TURKISH.search(text):
+        # "rı" melts into "n" in small print; these clusters do not exist in Turkish.
+        text = re.sub(r"(?<=[ıa])nm\b", "rım", text)
+        text = re.sub(r"(?<=[aı])nld(?=ı)", "rıld", text)
         text = LOST_DOTS.sub(lambda m: "Ö" if m[1] == "O" else "ö", text)
         text = re.sub(r"(?<=[a-zçğıöşü][dşçğnkz])l(?!\w)|(?<=\b[a-zçğıöşü][dşçğnkz])l(?!\w)", "ı", text)
     return text
@@ -111,8 +134,9 @@ def _median_height(lines):
     return heights[len(heights) // 2] if heights else 0
 
 
-async def reread(image, rects, height, recognize, seen=()):
-    """Read one paragraph again, enlarged, with two different preparations. Returns lines in image coordinates."""
+async def reread(image, rects, height, recognize, seen=(), expert=None):
+    """Read one paragraph again, enlarged, with two different preparations. Returns lines in image coordinates.
+    `expert(image, lines)` may read the lines again on which the passes disagree."""
     from PIL import Image, ImageOps
     pad = int(max(12, height))
     left, top = max(0, int(min(r[0] for r in rects)) - 2 * pad), max(0, int(min(r[1] for r in rects)) - pad)
@@ -132,7 +156,14 @@ async def reread(image, rects, height, recognize, seen=()):
             return rect[0] / k + left, rect[1] / k + top, rect[2] / k + left, rect[3] / k + top
         passes.append([{**l, "rect": place(l["rect"]), "words": [{**w, "rect": place(w["rect"])} for w in l["words"]]}
                        for l in await recognize(sample)])
-    return [await _fill_gaps(image, line, recognize) for line in fuse(passes, seen)]
+    lines = fuse(passes, seen)
+    if expert and not all(l["sure"] for l in lines):
+        import asyncio
+        try:
+            return await asyncio.to_thread(expert, image, lines)
+        except Exception:
+            pass
+    return [await _fill_gaps(image, line, recognize) for line in lines]
 
 
 async def _fill_gaps(image, line, recognize):

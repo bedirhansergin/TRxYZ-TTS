@@ -1,5 +1,6 @@
-"""Second opinion for doubtful OCR lines: PP-OCRv5 (latin, Apache-2.0) on onnxruntime, merged with the Windows reading.
+"""Second opinion for doubtful OCR lines: PP-OCR (Apache-2.0) on onnxruntime, merged with the Windows reading.
 
+PP-OCRv5 latin finds and reads the rows. PP-OCRv6 small reads them too when it is installed, and the two vote.
 The model files are optional. Without them `ready()` is False and the Windows reading is used as it is.
 """
 import os
@@ -13,7 +14,9 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _lock = threading.Lock()
+PAD = .15  # rows kept above and below a line, as a share of its height
 _loaded = {}
+_alphabet = {}
 
 
 def _session(name, threads=4):
@@ -26,11 +29,13 @@ def _session(name, threads=4):
             o.log_severity_level = 3
             # Spinning threads would keep cores busy between two readings.
             o.add_session_config_entry("session.intra_op.allow_spinning", "0")
-            folder = os.environ.get("PPOCR_DIR") or os.path.join(HERE, "models", "ppocr")
+            folder = _folder()
             _loaded[name] = ort.InferenceSession(os.path.join(folder, name + ".onnx"), o, providers=["CPUExecutionProvider"])
-            if "chars" not in _loaded:
-                with open(os.path.join(folder, "chars.txt"), encoding="utf-8") as f:
-                    _loaded["chars"] = ["", *f.read().split("\n"), " "]
+            if name.startswith("rec"):
+                with open(os.path.join(folder, name.replace("rec", "chars") + ".txt"), encoding="utf-8") as f:
+                    chars = ["", *f.read().split("\n"), " "]
+                # A model for many scripts must not answer with a CJK character on a noisy Latin line.
+                _alphabet[name] = chars, [i for i, c in enumerate(chars) if c and ord(c[0]) >= 0x2E80]
         return _loaded[name]
 
 
@@ -88,11 +93,11 @@ def _components(mask):
     return [tuple(map(int, box[i])) for i in range(len(parent)) if parent[i] == i]
 
 
-def read(image, boxes, method=Image.Resampling.BICUBIC, batch=1):
+def _read(name, image, boxes, method=Image.Resampling.BICUBIC):
     """One line dictionary for each box, with word boxes taken from the character positions."""
-    s = _session("rec")
-    chars = _loaded["chars"]
-    name = s.get_inputs()[0].name
+    s = _session(name)
+    chars, other = _alphabet[name]
+    source = s.get_inputs()[0].name
     out = []
     for box in boxes:
         l, t, r, b = max(0, int(box[0])), max(0, int(box[1])), min(image.width, int(box[2] + .999)), min(image.height, int(box[3] + .999))
@@ -107,7 +112,10 @@ def read(image, boxes, method=Image.Resampling.BICUBIC, batch=1):
         full = max(width, 320)
         x = np.zeros((1, 3, 48, full), np.float32)
         x[0, :, :, :width] = a
-        p = s.run(None, {name: x})[0][0]
+        p = s.run(None, {source: x})[0][0]
+        if other:
+            p = p.copy()
+            p[:, other] = 0
         best = p.argmax(1)
         step = full / len(best) * (r - l) / width
         words, now, score = [], None, []
@@ -146,7 +154,7 @@ def _flat(words):
     return chars,starts
 def merge(win,pp,sure=None,tau=.4,turkish=True):
     pp=[w.translate(CLEAN) for w in pp] if turkish else list(pp)
-    pp=[re.sub(r"(?<=\d)[oO](?!\w)|(?<!\w)[oO](?=\d)","0",w) for w in pp];b,sb=_flat(pp);a,sa=_flat(win);sure=sure or [1.]*len(b)
+    pp=[re.sub(r"(?<=\d[:.,])[oO]{2,3}(?!\w)|(?<=\d)[oO]+(?!\w)|(?<!\w)[oO](?=\d)",lambda m:"0"*len(m[0]),w) for w in pp];b,sb=_flat(pp);a,sa=_flat(win);sure=sure or [1.]*len(b)
     if not a or not b:return ' '.join(''.join(w) for w in (win or pp))
     fa,fb=[_fold(c) for c in a],[_fold(c) for c in b];out=[]   # [character, space before (win), space before (pp), other reading]
     lead=lambda x:(x in sa) if x else None
@@ -231,8 +239,69 @@ def _one(w,p,q,inside=False):
     return p
 
 
+def vote(first, second):
+    """Two readings of one line by different models. Where they differ, the surer one wins; a space seen by either is kept."""
+    def flat(line):
+        out = []
+        for w in line["words"]:
+            if out:
+                out.append((" ", 1.0))
+            out += list(zip(w["text"], w["p"]))
+        return out
+    a, b = flat(first), flat(second)
+    text = []
+    sure = lambda part: min((p for c, p in part if c != " "), default=None)
+    for tag, i, j, k, l in SequenceMatcher(None, [c for c, _ in a], [c for c, _ in b], autojunk=False).get_opcodes():
+        x, y = a[i:j], b[k:l]
+        if tag == "equal":
+            text += [(c, max(p, q)) for (c, p), (_, q) in zip(x, y)]
+            continue
+        letters = ["".join(c for c, _ in part if c != " ") for part in (x, y)]
+        if letters[0] == letters[1]:
+            text += max(x, y, key=len)
+            continue
+        px, py = sure(x), sure(y)
+        # A letter only one model saw: believe it when that model is fairly sure.
+        text += (x if (px if px is not None else .7) >= (py if py is not None else .7) else y)
+    words = [[]]
+    for c, p in text:
+        if c == " ":
+            words.append([])
+        else:
+            words[-1].append((c, p))
+    words = [w for w in words if w]
+    known = [*first["words"], *second["words"]]
+    out = []
+    for n, w in enumerate(words):
+        t = "".join(c for c, _ in w)
+        same = [q for q in known if q["text"] == t]
+        near = same or [min(known, key=lambda q: abs((q["rect"][0] - first["rect"][0]) / max(1, first["rect"][2] - first["rect"][0]) - n / len(words)))]
+        out.append({"text": t, "p": [p for _, p in w], "rect": near[0]["rect"]})
+    every = [p for w in out for p in w["p"]]
+    return {**first, "words": out, "text": " ".join(w["text"] for w in out), "p": sum(every) / max(1, len(every))}
+
+
+def _folder():
+    return os.environ.get("PPOCR_DIR") or os.path.join(HERE, "models", "ppocr")
+
+
+_second = ThreadPoolExecutor(4, thread_name_prefix="line-ocr-2")
+
+
+def read(image, boxes):
+    """Read lines with every installed recognizer and let them vote."""
+    if not os.path.isfile(os.path.join(_folder(), "rec2.onnx")):
+        return _read("rec", image, boxes)
+    out = []
+    for box in boxes:
+        other = _second.submit(_read, "rec2", image, [box])
+        first, second = _read("rec", image, [box]), other.result()
+        out += [vote(first[0], second[0])] if first and second else first or second
+    return out
+
+
 def ready():
-    folder = os.environ.get("PPOCR_DIR") or os.path.join(HERE, "models", "ppocr")
+    folder = _folder()
     return all(os.path.isfile(os.path.join(folder, n)) for n in ("rec.onnx", "det.onnx", "chars.txt"))
 
 
@@ -240,6 +309,8 @@ def warm():
     """Load both models ahead of the first use."""
     if ready():
         _session("rec", 3), _session("det", 6)
+        if os.path.isfile(os.path.join(_folder(), "rec2.onnx")):
+            _session("rec2", 3)
 
 
 _pool = ThreadPoolExecutor(4, thread_name_prefix="line-ocr")
@@ -289,7 +360,8 @@ def fragmented(image, lines, rects):
         paper = np.median(band)
         d = np.abs(band - paper)
         ink = (d > max(20, clear)).any(0)
-        for o in lines:
+        # Words, not lines: a line box also spans the words that were skipped inside it.
+        for o in (w for line in lines for w in line.get("words") or [line]):
             if o["rect"][1] < b and o["rect"][3] > t:
                 ink[max(0, int(o["rect"][0] - l - .5 * h)):max(0, int(o["rect"][2] - l + .5 * h))] = False
         return ink.sum() > 2 * h and ink.mean() < .9
@@ -323,7 +395,7 @@ def second_opinion(image, lines, turkish=True):
         ceiling = min([o[0] - 1 for o in row if o[0] >= r - 2], default=image.width)
         l, t, r, b = _stretch(image, line["rect"], floor, ceiling)
         h = b - t
-        found = read(image, [(max(floor, l - .4 * h), t - .15 * h, min(ceiling, r + .4 * h), b + .15 * h)])
+        found = read(image, [(max(floor, l - .4 * h), t - PAD * h, min(ceiling, r + .4 * h), b + PAD * h)])
         if not found or found[0]["p"] < .6:
             return line
         # A squeezed crop makes the recognizer drop letters. Try once more, then trust Windows.

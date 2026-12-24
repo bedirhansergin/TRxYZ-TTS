@@ -7,7 +7,7 @@ from .eriora_text import clean, map_prose, identifiers
 from .normalize import number, spoken_number, normalize_tr
 from .pronunciation import normalize, rules_for
 from .symbols import spoken_symbols
-from .smart_text import enrich, join_numbers, read_loanwords, spoken_links
+from .smart_text import enrich, join_numbers, read_codes, read_loanwords, spoken_links
 
 UNITS = {"TL":"Türk lirası", "kg":"kilogram", "Hz":"hertz", "GB":"gigabayt",
          "MB":"megabayt", "KB":"kilobayt", "km":"kilometre", "cm":"santimetre"}
@@ -47,6 +47,8 @@ def speech_input(text):
 def spoken_tr(text, dictionary=None, profile=None, *, expand=True):
     profile=profile or profile_setting.get()
     if profile=="technical": return text
+    # A name such as `PP-OCRv6` is prose in code marks. Commands with spaces stay literal.
+    text=re.sub(r"(?<![\w`])`(?=[^`]*\d)([A-Za-zÇĞİÖŞÜçğıöşü][\w.+-]*)`(?!`)",r"\1",text)
     def prose(s):
         def join(m):
             stem,ending=m.groups()
@@ -58,7 +60,9 @@ def spoken_tr(text, dictionary=None, profile=None, *, expand=True):
                 stem=normalize(stem,dictionary)
             return stem+ending
         s=join_numbers(contextual(enrich(s,number)))
-        s=read_loanwords(s,{k.casefold() for k in rules_for(dictionary)})
+        known={k.casefold() for k in rules_for(dictionary)}
+        s=read_codes(s,number,known)
+        s=read_loanwords(s,known)
         s=SUFFIX.sub(join,s)
         s=spoken_symbols(s)
         if not expand:

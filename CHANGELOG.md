@@ -2,6 +2,10 @@
 
 ## Unreleased · Eriora integration
 
+- Names that mix letters and digits, such as `PP-OCRv6'nın`, `GPT-4o'nun` or `14santimetre`, are read as words with their suffix. The engine's normalizer used to spell them sign by sign, including "kesme" and "tire".
+- A guard inside the speech engine reads whatever its normalizer would still spell. A sign is named only when it is the whole text.
+- Capitals without a vowel, such as PP or CTC, are read by letter name. Pronunciation dictionary entries win.
+- PP-OCRv6 small reads doubtful lines together with PP-OCRv5 and the two vote. Rows with skipped words inside are now noticed.
 - Lines on which the Windows readings disagree, and all lines with digits, get a second opinion from PP-OCRv5 (optional, offline, CPU). The two readings are merged letter by letter. Digits of two readings are never mixed.
 - Very small text that Windows reads only in pieces is found and read by PP-OCRv5. See [measurements](BENCHMARKS.md).
 - `scripts/get_ppocr.py` downloads the two model files when you run it and checks their SHA-256. Without them nothing changes.

@@ -48,6 +48,17 @@ class Merge(unittest.TestCase):
             self.assertFalse(line_ocr.ready())
 
 
+class Vote(unittest.TestCase):
+    @staticmethod
+    def line(text, sure):
+        words = [{"text": w, "p": [sure] * len(w), "rect": (i * 10, 0, i * 10 + 9, 9)} for i, w in enumerate(text.split())]
+        return {"text": text, "rect": (0, 0, 100, 9), "words": words, "p": sure}
+
+    def test_surer_model_wins_and_spaces_survive(self):
+        self.assertEqual(line_ocr.vote(self.line("Kargonuz 3iş günü", .9), self.line("Kargonuz 3 iş gunu", .8))["text"], "Kargonuz 3 iş günü")
+        self.assertEqual(line_ocr.vote(self.line("tutar 1.848", .6), self.line("tutar 1.846", .95))["text"], "tutar 1.846")
+
+
 class Doubt(unittest.TestCase):
     @staticmethod
     def line(*words):
@@ -71,6 +82,8 @@ class Doubt(unittest.TestCase):
             draw.rectangle((x, 30, x + 2, 39), fill="black")
         whole = {"rect": (30, 30, 300, 40)}
         piece = {"rect": (30, 30, 90, 40)}
+        holes = {"rect": (30, 30, 300, 40), "words": [{"rect": (30, 30, 90, 40)}, {"rect": (240, 30, 300, 40)}]}
+        self.assertTrue(line_ocr.fragmented(image, [holes], [holes["rect"]]))
         self.assertFalse(line_ocr.fragmented(image, [whole], [whole["rect"]]))
         self.assertTrue(line_ocr.fragmented(image, [piece], [piece["rect"]]))
         for x in range(30, 300, 6):

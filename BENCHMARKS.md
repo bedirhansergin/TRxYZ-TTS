@@ -43,3 +43,16 @@ Same method, new sentences and fonts. Models: `latin_PP-OCRv5_mobile_rec` and `P
 The first row was measured before the last corrections, so no tuning had seen it. The small-text pages were used to develop the row finding and are optimistic. PP-OCRv5 alone was worse than Windows on easy lines (0.76% against 0.39%), which is why the readings are merged.
 
 Median time for a paragraph rose by about 60 to 120 ms at normal sizes. Very small text takes about 0.6 s, up to 1 s. No text was invented on 12 pictures without text. Photos, handwriting and real applications were not measured systematically.
+
+### PP-OCRv6 and code reading
+
+PP-OCRv6 small alone was not better than PP-OCRv5 latin on this Turkish screen text, and it found small rows less reliably (1.39% to 1.70% against 0.91% on difficult development lines). Voting letter by letter was better than either. Same code with and without PP-OCRv6:
+
+| Test | PP-OCRv5 | PP-OCRv5 and v6 |
+| --- | --- | --- |
+| Difficult lines, three sets, 520 images | 0.67% | 0.56% |
+| Small-text pages, two sets, 144 paragraphs | 1.98% | 1.58% |
+
+One of the three line sets became slightly worse (0.59% to 0.72%). PP-OCRv6 medium was slower and not better. Median time for a normal paragraph is 30 to 50 ms above Windows OCR on an idle machine.
+
+Reading: of 327 real lines, 68 had a sign name spoken that the text did not contain, now 3. Two of these are links that a later step shortens. Of 2,455 corpus inputs, 21 changed. Five sentences were spoken by EMA and transcribed by a local Whisper model without a sign name. No human listening test was done.

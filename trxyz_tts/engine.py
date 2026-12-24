@@ -16,6 +16,8 @@ class EmaEngine:
         with self._lock:
             if self.model is None:
                 from ema_lightning import EMA
+                from .smart_text import guard_engine
+                guard_engine()
                 model=EMA(device=self.device)
                 if self.graph_mode:
                     from .gpu_graphs import configure

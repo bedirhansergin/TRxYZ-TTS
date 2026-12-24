@@ -59,7 +59,7 @@ Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akı�
 Özgün kod Apache 2.0 lisanslıdır. Modeller, veri kümeleri ve harici paketler [kendi koşullarına](THIRD_PARTY_NOTICES.md) tabidir. Kişisel sözlükler ve ses ağırlıkları depoya dahil edilmez.
 
 
-Ekran okuma Windows OCR kullanır. Küçük, bulanık veya desenli yazılar için isteğe bağlı PP-OCRv5 modellerini `python scripts/get_ppocr.py` ile ekleyin. İndirme 13 MB, kullanım çevrimdışıdır. `onnxruntime`, `numpy` ve `Pillow` gerekir.
+Ekran okuma Windows OCR kullanır. Küçük, bulanık veya desenli yazılar için isteğe bağlı PP-OCR modellerini `python scripts/get_ppocr.py` ile ekleyin. İndirme 34 MB, kullanım çevrimdışıdır. `onnxruntime`, `numpy` ve `Pillow` gerekir.
 
 Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.
 

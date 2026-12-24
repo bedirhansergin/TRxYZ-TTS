@@ -57,7 +57,7 @@ The preview includes a pronunciation editor, language selection, queue controls 
 Original code is licensed under Apache 2.0. Models, datasets and external packages have [separate terms](THIRD_PARTY_NOTICES.md). This repository includes no personal dictionaries or voice weights.
 
 
-Screen OCR uses Windows. For small, blurred or patterned text, add the optional PP-OCRv5 models (13 MB, offline after download) with `python scripts/get_ppocr.py`. This needs `onnxruntime`, `numpy` and `Pillow`.
+Screen OCR uses Windows. For small, blurred or patterned text, add the optional PP-OCR models (34 MB, offline after download) with `python scripts/get_ppocr.py`. This needs `onnxruntime`, `numpy` and `Pillow`.
 
 Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.
 

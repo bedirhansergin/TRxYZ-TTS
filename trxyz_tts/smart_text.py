@@ -300,3 +300,149 @@ def spoken_links(text, number, limit=3):
 
 def smart_prose(text, number, emoji=True):
     return map_prose(text, lambda p: enrich(p, number, emoji))
+
+
+# --- Codes: words that mix letters and digits, and capitals that cannot be pronounced ---
+# The speech engine's own normalizer spells these sign by sign ("kesme", "tire"), so they never reach it.
+LETTERS = dict(zip("abcçdefgğhıijklmnoöpqrsştuüvwxyz",
+                   "a be ce çe de e fe ge yumuşak_ge he ı i je ka le me ne o ö pe kü re se şe te u ü ve dabılyu iks ye ze".split()))
+UNITS = {"hz": "hertz", "khz": "kilohertz", "mhz": "megahertz", "ghz": "gigahertz", "kbps": "kilobit", "mbps": "megabit",
+         "gbps": "gigabit", "fps": "kare", "mah": "miliamper saat", "kwh": "kilovat saat", "kw": "kilovat", "x": "kat"}
+_PLAIN_UNIT = re.compile(r"\d+(?:[.,]\d+)*(?:[KMGT]?B|kg|gr?|mg|m[lm]|[ck]?m|cl|l|lt|km/[hs]a?|TL|USD|EUR|[CFVW]|dk|sn|sa|ms|px|[ap]m)", re.I)
+_CODE = re.compile(r"(?<![\w'’@/\\.])(\w+(?:[-_.:/+]\w+)*)(?:" + Q + r"([a-zçğıöşü]{1,8})(?!\w))?")
+_CAPITALS = re.compile(r"(?<![\w'’.])([A-ZÇĞİÖŞÜ]{2,6})(?:" + Q + r"([a-zçğıöşü]{1,8}))?(?![\w.])")
+_NOT_LETTERS = {"TL", "KM", "CM", "MM", "KG", "GR", "ML", "KB", "MB", "GB", "TB"}
+# Capitals with a vowel are usually shouted words (ÜST, TÜRK, SPOR); only these are initials.
+_INITIALS = set("GPU CPU NPU UTF SHA ABC USB API URL IDE UDP ABD AVM IBM ISO EKG".split())
+
+
+def _lower(s):
+    return s.replace("I", "ı").replace("İ", "i").lower()
+
+
+def _names(run):
+    return " ".join(LETTERS.get(c, c).replace("_", " ") for c in ("i" if x == "I" else _lower(x) for x in run))
+
+
+def _sayable(run):
+    """A Turkish reader would say it as a word: it has a vowel and no awkward cluster."""
+    w = _lower(run)
+    v = "aeıioöuüâîû"
+    if not any(c in v for c in w) or len(w) < 3:
+        return False
+    if not run.isupper() or len(w) > 4:
+        return True
+    return not re.match(rf"[^{v}]{{2}}", w) and not re.search(rf"[^{v}]{{2}}$|[^{v}]{{3}}", w)
+
+
+def _figures(d, number):
+    return " ".join(number(int(c)) for c in d) if len(d) > 6 or len(d) > 1 and d[0] == "0" else number(int(d))
+
+
+def say_code(core, suffix, number, known=()):
+    """Spoken form of one code. Letter runs in `known` stay as written for the pronunciation dictionary."""
+    parts = re.findall(r"[^\W\d_]+|\d+|[^\w]|_", core)
+    runs = [p for p in parts if p.isalnum()]
+    if len(parts) == len(runs) and len(core) >= 6 and (len(runs) > 4 or len(runs) > 2 and re.fullmatch(r"[0-9a-f]+", core)):
+        parts = list(core)  # a hash or serial number
+    out = []
+    for i, p in enumerate(parts):
+        after = parts[i + 1] if i + 1 < len(parts) else ""
+        if p.isdigit():
+            out.append(_figures(p, number))
+        elif p.isalpha():
+            version = p[-1] in "vV" and after.isdigit() and (len(p) == 1 or p[:-1].isupper() and p[-1] == "v")
+            word = p[:-1] if version else p
+            if word:
+                before = parts[i - 1] if i else ""
+                if before.isdigit() and word.lower() in UNITS:
+                    out.append(UNITS[word.lower()])
+                else:
+                    out.append(word if word.lower() in known or _lower(word) in known or _sayable(word) else _names(word))
+            if version:
+                out.append("sürüm")
+        elif p == "." and i and after:
+            out.append("nokta")
+    if not out:
+        return core
+    if suffix:
+        last = out[-1]
+        # A word left for the dictionary keeps its apostrophe; everything else is joined as it is heard.
+        out[-1] = last + "'" + suffix if last.lower() in known else attach(last, suffix)
+    return " ".join(out)
+
+
+def read_codes(text, number, known=()):
+    """Replace every code in prose. Plain quantities, dates and times are left to the number rules."""
+    def code(m):
+        core, suffix = m[1], m[2]
+        if core.lower() in known or _PLAIN_UNIT.fullmatch(core) or not re.search(r"\d", core):
+            return m[0]
+        if re.search(r"[^\W\d_]", core):
+            return say_code(core, suffix, number, known)
+        if re.fullmatch(r"\d+(?:\.\d+){2,}", core) and not re.fullmatch(r"\d{1,3}(?:\.\d{3})+|\d{1,2}\.\d{1,2}\.\d{2,4}", core) \
+                or suffix and re.fullmatch(r"\d+\.\d{1,2}", core):
+            return say_code(core, suffix, number, known)
+        return m[0]
+
+    def capitals(m):
+        run = m[1]
+        whole = re.search(r"[\w-]*$", m.string[:m.start()])[0] + re.match(r"[\w-]*", m.string[m.start():])[0]
+        if whole.lower() in known or run.lower() in known or _lower(run) in known or run in _NOT_LETTERS \
+                or re.search("[AEIİOÖUÜ]", run) and run not in _INITIALS or run != "CD" and re.fullmatch(r"[IVXLCDM]+", run):
+            return m[0]
+        return attach(_names(run), m[2]) if m[2] else _names(run)
+    text = re.sub(r"(?m)^[ \t]*\|?[ \t:|-]*-{3,}[ \t:|-]*$", "", text)  # the ruler of a table
+    # Quotes and backticks around a name belong to the eye, not to the ear.
+    text = re.sub(r"(?<!\w)[`\"“”]([\w][\w.+/:-]*)[`\"“”](?=" + Q + r"[a-zçğıöşü]+\b)", r"\1", text)
+    text = re.sub(r"(?<!`)`([^`\n]{1,80})`(?!`)", r"\1", text)
+    text = re.sub(r"(?<=\w) (?=" + Q + r"(?:[ndt]?[ae]n?|[ny]?[ıiuü]n?|y?l[ae]|[ıiuü]nc[ıiuü])\b)", "", text)
+    return _CAPITALS.sub(capitals, _CODE.sub(code, text))
+
+
+_SIGN_NAMES = re.compile(r"\b(?:ters kesme|kesme|tire|alt çizgi|ters eğik çizgi|eğik çizgi|dikey çizgi|çift tırnak|tek tırnak|tırnak|"
+                         r"(?:aç|kapat) (?:köşeli |süslü )?parantez|(?:aç|kapat) (?:köşeli|süslü) parantez|yıldız işareti|şapka)\b")
+
+
+def spoken_result(source, result, number):
+    """Text of a normalizer-tr result with nothing spelled sign by sign: the last guard before the voice.
+    A sign is named only when it is all there is to read."""
+    if not re.search(r"\w", source):
+        return result.normalized_text
+    raw = source.encode("utf-8")
+    out = []
+    for s in result.segments:
+        text = s.text
+        if str(s.kind).endswith("fallback"):
+            piece = raw[s.start_byte:s.end_byte].decode("utf-8", "ignore")
+            span = re.fullmatch(r"([~≈]?)\s*(\d{1,9})\s*[-–—/]\s*(\d{1,9})", piece)
+            if re.search(r"[^\W\d_]", piece):
+                m = re.fullmatch(r"(.*?)(?:" + Q + r"([a-zçğıöşü]{1,8}))?", piece, re.S)
+                text = say_code(m[1], m[2], number)
+            elif span and "/" not in piece and int(span[2]) < int(span[3]):
+                text = ("yaklaşık " if span[1] else "") + number(int(span[2])) + " ila " + number(int(span[3]))
+            else:
+                text = re.sub(r"\btilde\b", "yaklaşık" if re.search(r"~\s*\d", piece) else " ", _SIGN_NAMES.sub(" ", text))
+                if "|" in piece:
+                    text = ", " + text
+        out.append(text)
+    return re.sub(r"[ \t]{2,}", " ", re.sub(r"(?:\s*,){2,}", ",", "".join(out))).strip(" ,") or result.normalized_text
+
+
+def guard_engine():
+    """Put `spoken_result` inside EMA's own text stage. Call once, before the model is created."""
+    from ema_lightning import frontend
+    if getattr(frontend.Frontend, "reads_codes", False):
+        return
+    plain = frontend.Frontend.spoken
+
+    def spoken(self, text):
+        try:
+            result = self.normalizer.normalize(text, ambiguity_policy=frontend.POLICY)
+            if not result.fallback_used:
+                return result.normalized_text
+            return spoken_result(text, result, lambda n: self.normalizer.normalize(str(n)).normalized_text)
+        except Exception:
+            return plain(self, text)
+    frontend.Frontend.spoken = spoken
+    frontend.Frontend.reads_codes = True

@@ -2,6 +2,8 @@
 
 ## Unreleased · Eriora integration
 
+- New shared module `brief.py` words the answers of the reader's target (Ctrl+Alt+D) and window (Ctrl+Alt+S) shortcuts. The first press is short, a second press on the same thing gives the details.
+- The target answer covers link destinations, a warning when a link shows a different site, field state, file details, shortcuts and text inside pictures. The window answer covers missing form fields, result counts, folder contents, progress and errors. Field contents are never part of the window answer.
 - Names that mix letters and digits, such as `PP-OCRv6'nın`, `GPT-4o'nun` or `14santimetre`, are read as words with their suffix. The engine's normalizer used to spell them sign by sign, including "kesme" and "tire".
 - A guard inside the speech engine reads whatever its normalizer would still spell. A sign is named only when it is the whole text.
 - Capitals without a vowel, such as PP or CTC, are read by letter name. Pronunciation dictionary entries win.

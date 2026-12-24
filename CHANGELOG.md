@@ -2,9 +2,13 @@
 
 ## Unreleased · Eriora integration
 
+- About 8,500 frequent English words are read with their English sound inside Turkish sentences, with or without an apostrophe before the Turkish ending (`privacy policy`, `invoice'ı`, `streamerlar`). New shared module `english_words.py` and `english_words.json`.
+- Words that are also Turkish (size, in, on, meme) are read as English only between clear English words. Forms such as `parti`, `pasta` and `listede`, which look like an English word with a Turkish ending, stay Turkish. Of the 50,000 most frequent Turkish word forms none of the ordinary Turkish words is changed by mistake in our check. See [measurements](BENCHMARKS.md).
+- A host may pass its own phonetic engine to `read_english`; words missing from the list are then respelled from their IPA.
+- The picture model stays ready however long nobody asks. It steps aside only when another program needs the graphics memory and comes back when there is room.
 - Ctrl+Alt+D describes the picture under the pointer in Turkish and reads every word on it. Named buttons still give only their name and text is read as text. A second press gives a longer description.
 - New shared module `picture.py` finds pictures from what the page declares or, for background images, canvases, videos and unlabelled images, from the pixels. It orders recognised words by row or column and talks to an optional local vision model.
-- The model (Qwen3-VL 4B through llama.cpp) listens on this computer only with a random key, starts on first use and frees the graphics memory after ten quiet minutes. `scripts/get_vision.py` downloads it (3 GB) when you run it and checks SHA-256. Without it, text on pictures is still read.
+- The model (Qwen3-VL 4B through llama.cpp) listens on this computer only with a random key, starts on first use. `scripts/get_vision.py` downloads it (3 GB) when you run it and checks SHA-256. Without it, text on pictures is still read.
 - Words over a photograph are blurred before the model describes it. It otherwise reported things that were only written, such as a rainbow. See [measurements](BENCHMARKS.md).
 - New reader shortcut Ctrl+Alt+F goes to what needs attention next: a missing or invalid form field, the next search result or the next heading. Shift goes back. It moves the focus and never presses anything.
 - Ctrl+Alt+S tells only what changed when the same window is asked about again. The form overview now also counts fields below the visible part.

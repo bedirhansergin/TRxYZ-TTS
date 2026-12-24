@@ -59,7 +59,7 @@ Original code is licensed under Apache 2.0. Models, datasets and external packag
 
 Screen OCR uses Windows. For small, blurred or patterned text, add the optional PP-OCR models (34 MB, offline after download) with `python scripts/get_ppocr.py`. This needs `onnxruntime`, `numpy` and `Pillow`.
 
-Optional picture descriptions use a local vision model: `python scripts/get_vision.py` (3 GB, offline after download, about 4 GB of graphics memory while in use). Descriptions can be wrong in details such as counts.
+Optional picture descriptions use a local vision model: `python scripts/get_vision.py` (3 GB, offline after download, about 4 GB of graphics memory once started; it makes room when another program needs it). Descriptions can be wrong in details such as counts.
 
 Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.
 

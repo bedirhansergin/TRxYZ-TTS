@@ -49,7 +49,7 @@ def examples():
         ("Merhaba. "*100, ("Merhaba. "*100).strip()),
     ]
     for literal in (r"C:\USB\2026\GitHub", "https://site.test/USB/123?q=4",
-                    "test@GPU.org", "don't", "I'm",
+                    "test@GPU.org",
                     "git checkout -- 123", "print('GPU  123')", "`2*3`"):
         yield literal,literal
 

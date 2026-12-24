@@ -16,6 +16,12 @@ A single run per environment cannot isolate the effect of the model library from
 
 Reproduce in each prepared environment with `python scripts/first-chunk.py`. No audio files or screen content are required. Compare identical hardware and power settings. Keep the current engine until listening and latency tests support a change.
 
+## English words in Turkish text, 24 December 2026
+
+55 English words and phrases that were not in the earlier dictionary, spoken by EMA and transcribed by whisper.cpp base (English). Before: 46 of 85 words recognized, 24 of 55 phrases complete. With `english_words.json`: 66 of 85 words, 39 of 55 phrases. Four phrases got worse, among them `girlfriend` and `milestone`. A small recognizer is only a rough measure; no listener has rated the voices.
+
+The spelling rules were compared with 292 respellings that had been checked earlier: 250 identical, 3.1% character error. The 50,000 most frequent Turkish word forms from film subtitles were passed through one by one. Of the 1,816 changed forms, a Turkish morphological analyser also accepted 21, all English loans or names such as `light`, `file` or `cheesecake`. 277 Turkish sentences from this repository kept every Turkish word.
+
 ## OCR and pronunciation, 24 December 2026
 
 Synthetic screens rendered with known text, Windows OCR (Turkish), CPU. Letter case and dash style are ignored because they are not audible.

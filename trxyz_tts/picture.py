@@ -336,12 +336,34 @@ def _tie(process):
     return job
 
 
-class Model:
-    """Starts the model on first use and frees the graphics memory again after a while without questions."""
+_NVML = None
 
-    def __init__(self, idle=600):
-        self.idle, self.lock, self.answers = idle, threading.Lock(), OrderedDict()
+
+def free_memory():
+    """Free graphics memory in megabytes, or None where it cannot be read."""
+    global _NVML
+    if _NVML is None:
+        try:
+            lib, card = ctypes.WinDLL("nvml.dll"), ctypes.c_void_p()
+            failed = lib.nvmlInit_v2() or lib.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(card))
+            _NVML = () if failed else (lib, card)
+        except (OSError, AttributeError):
+            _NVML = ()
+    if not _NVML:
+        return None
+    memory = (ctypes.c_ulonglong * 3)()
+    return None if _NVML[0].nvmlDeviceGetMemoryInfo(_NVML[1], ctypes.byref(memory)) else int(memory[1] >> 20)
+
+
+class Model:
+    """Starts the model on first use and keeps it ready, however long nobody asks.
+    It steps aside only when another program needs the graphics memory, and comes back once there is room again."""
+
+    def __init__(self, free=None, every=30, low=350, room=5200):
+        self.free, self.every, self.low, self.room = free or free_memory, every, low, room
+        self.lock, self.answers = threading.Lock(), OrderedDict()
         self.process = self.job = self.timer = None
+        self.wanted, self.count, self.closed = False, 0, False
         self.port, self.key, self.used = 0, "", 0.0
 
     def running(self):
@@ -356,17 +378,40 @@ class Model:
             except subprocess.TimeoutExpired:
                 pass
 
-    def _rest(self):
-        with self.lock:
-            left = self.idle - (time.monotonic() - self.used)
-            if self.running() and left > 0:
-                self._watch(left)
-            elif self.running():
-                self.stop()
-                logging.info("Vision model unloaded after a quiet period")
+    def close(self):
+        self.closed = True
+        self.stop()
 
-    def _watch(self, seconds):
-        self.timer = threading.Timer(seconds + .5, self._rest)
+    def look(self):
+        """Two checks in a row decide, so a short peak in another program changes nothing."""
+        free = self.free()
+        if free is None or not self.wanted or self.closed or not self.lock.acquire(blocking=False):
+            return
+        try:
+            alive = self.running()
+            needed = alive and free < self.low and time.monotonic() - self.used > self.every
+            self.count = self.count + 1 if needed or not alive and free > self.room else 0
+            if self.count >= 2:
+                self.count = 0
+                if alive:
+                    self.stop()
+                    logging.info("Vision model made room for another program; free=%d MB", free)
+                else:
+                    self._start(lambda: False)
+        finally:
+            self.lock.release()
+
+    def _turn(self):
+        try:
+            self.look()
+        except Exception as exc:
+            logging.info("Vision model check skipped: %s", type(exc).__name__)
+        self._watch()
+
+    def _watch(self):
+        if self.closed:
+            return
+        self.timer = threading.Timer(self.every, self._turn)
         self.timer.daemon = True
         self.timer.start()
 
@@ -397,7 +442,9 @@ class Model:
                 if ok:
                     logging.info("Vision model ready in %.1f seconds", time.perf_counter() - begin)
                     self.used = time.monotonic()
-                    self._watch(self.idle)
+                    if not self.wanted:
+                        self.wanted = True
+                        self._watch()
                     return True
             except OSError:
                 pass
@@ -462,4 +509,4 @@ class Model:
 
 
 model = Model()
-atexit.register(model.stop)
+atexit.register(model.close)

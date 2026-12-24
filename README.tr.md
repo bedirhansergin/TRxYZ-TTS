@@ -61,7 +61,7 @@ Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akı�
 
 Ekran okuma Windows OCR kullanır. Küçük, bulanık veya desenli yazılar için isteğe bağlı PP-OCR modellerini `python scripts/get_ppocr.py` ile ekleyin. İndirme 34 MB, kullanım çevrimdışıdır. `onnxruntime`, `numpy` ve `Pillow` gerekir.
 
-İsteğe bağlı resim betimleme yerel bir görüntü modeli kullanır: `python scripts/get_vision.py`. İndirme 3 GB, kullanım çevrimdışıdır, çalışırken yaklaşık 4 GB ekran kartı belleği ister. Sayı gibi ayrıntılarda yanılabilir.
+İsteğe bağlı resim betimleme yerel bir görüntü modeli kullanır: `python scripts/get_vision.py`. İndirme 3 GB, kullanım çevrimdışıdır, ilk resimden sonra yaklaşık 4 GB ekran kartı belleği kullanır, başka program belleğe ihtiyaç duyarsa yer açar. Sayı gibi ayrıntılarda yanılabilir.
 
 Use `scripts/sync-production.ps1` to preview and distribute shared files to the daily Windows installation. Preview is the default. Live copying requires `-Apply`. Personal settings and pronunciation dictionaries stay outside the repository.
 

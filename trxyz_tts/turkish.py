@@ -7,7 +7,8 @@ from .eriora_text import clean, map_prose, identifiers
 from .normalize import number, spoken_number, normalize_tr
 from .pronunciation import normalize, rules_for
 from .symbols import spoken_symbols
-from .smart_text import enrich, join_numbers, read_codes, read_loanwords, spoken_links
+from .english_words import read_english
+from .smart_text import enrich, join_numbers, loanwords, read_codes, read_loanwords, spoken_links
 
 UNITS = {"TL":"Türk lirası", "kg":"kilogram", "Hz":"hertz", "GB":"gigabayt",
          "MB":"megabayt", "KB":"kilobayt", "km":"kilometre", "cm":"santimetre"}
@@ -62,6 +63,7 @@ def spoken_tr(text, dictionary=None, profile=None, *, expand=True):
         s=join_numbers(contextual(enrich(s,number)))
         known={k.casefold() for k in rules_for(dictionary)}
         s=read_codes(s,number,known)
+        s=read_english(s,{**loanwords(),**{k.casefold():v for k,v in rules_for(dictionary).items()}})
         s=read_loanwords(s,known)
         s=SUFFIX.sub(join,s)
         s=spoken_symbols(s)

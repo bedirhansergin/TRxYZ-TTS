@@ -189,12 +189,36 @@ class Conversation(unittest.TestCase):
         self.words = ["YOK"]
         self.assertEqual(self.model.ask(photo((300, 200)), "text"), "")
 
-    def test_unloaded_after_a_quiet_period(self):
-        self.model.used = -10000
-        process = self.model.process
-        self.model._rest()
+    def test_stays_ready_however_long_nobody_asks(self):
+        self.model.used, self.model.wanted, self.model.free = -10_000_000, True, lambda: 3000
+        for _ in range(50):
+            self.model.look()
+        self.model.process.kill.assert_not_called()
+        self.assertTrue(self.model.running())
+
+    def test_makes_room_for_another_program_and_comes_back(self):
+        self.model.used, self.model.wanted = -10000, True
+        process, free = self.model.process, [100]
+        self.model.free = lambda: free[0]
+        self.model.look()
+        process.kill.assert_not_called()  # one short peak is not enough
+        self.model.look()
         process.kill.assert_called_once()
-        self.assertFalse(self.model.running())
+        with mock.patch.object(self.model, "_start") as start:
+            free[0] = 4000
+            self.model.look()
+            self.model.look()
+            start.assert_not_called()
+            free[0] = 7000
+            self.model.look()
+            self.model.look()
+            start.assert_called_once()
+
+    def test_unreadable_memory_changes_nothing(self):
+        self.model.used, self.model.wanted, self.model.free = -10000, True, lambda: None
+        self.model.look()
+        self.model.look()
+        self.model.process.kill.assert_not_called()
 
 
 class Wording(unittest.TestCase):

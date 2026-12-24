@@ -10,10 +10,10 @@ KNOWN = {"ocr", "gpt", "utf-8"}
 class Codes(unittest.TestCase):
     """The speech engine spells unknown codes sign by sign. Nothing of that kind may reach it."""
     CASES = [
-        ("PP-OCRv6'nın hızı", "pe pe OCR sürüm altının hızı"),
-        ("v6'nı kur", "sürüm altını kur"),
-        ("PP-OCRv6 'nın hızı", "pe pe OCR sürüm altının hızı"),
-        ("`PP-OCRv6`'nın hızı", "pe pe OCR sürüm altının hızı"),
+        ("PP-OCRv6'nın hızı", "pe pe OCR versiyon altının hızı"),
+        ("v6'nı kur", "versiyon altını kur"),
+        ("PP-OCRv6 'nın hızı", "pe pe OCR versiyon altının hızı"),
+        ("`PP-OCRv6`'nın hızı", "pe pe OCR versiyon altının hızı"),
         ("GPT-4o'nun hızı", "GPT dört onun hızı"),
         ("14santimetre uzun", "on dört santimetre uzun"),
         ("HTML5'i öğren", "he te me le beşi öğren"),
@@ -23,6 +23,11 @@ class Codes(unittest.TestCase):
         ("KIŞ2026 kodu", "KIŞ iki bin yirmi altı kodu"),
         ("aef435c'yi göster", "a e fe dört üç beş ceyi göster"),
         ("PP modeli", "pe pe modeli"),
+        ("Yeni sürüm v2 çıktı, ver. 3 yolda", "Yeni sürüm iki çıktı, versiyon 3 yolda"),
+        ("F5'e bas, S25'in ekranı, M4 işlemci", "ef beşe bas, es yirmi beşin ekranı, em dört işlemci"),
+        ("claude.ai'ye gir, github.com adresi", "claude nokta ey aya gir, github nokta kom adresi"),
+        ("DEL tuşu, Del'e bas, duvarı del", "dilit tuşu, dilite bas, duvarı del"),
+        ("a@claude.ai ve https://claude.ai/new", "a@claude.ai ve https://claude.ai/new"),
     ]
     SAME = ["UTF-8 kodlaması", "Ağrı Dağı'nın karı", "16GB bellek", "TÜRK, ÜST, SPOR ve OK", "XIV. Louis", "24.12.2026", "1.250.000 kişi",
             "saat 14:30", "e-posta", "yarın 5 TL"]

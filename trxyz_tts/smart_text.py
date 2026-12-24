@@ -95,7 +95,7 @@ EMOTICONS = {":)": "gülümseme", ":-)": "gülümseme", "=)": "gülümseme", ";)
 _EMOTICON = re.compile(r"(?<!\S)(" + "|".join(re.escape(k) for k in sorted(EMOTICONS, key=len, reverse=True)) + r")(?=\s|[.,!?]|$)")
 EXTENSIONS = {"pdf": "pe de fe", "txt": "te iks te", "docx": "dok iks", "doc": "dok", "xlsx": "eksel", "xls": "eksel",
               "pptx": "pe pe te iks", "csv": "si es vi", "json": "ceysın", "xml": "eks em el", "yaml": "yemıl", "yml": "yemıl",
-              "html": "eyç ti em el", "htm": "eyç ti em", "css": "si es es", "js": "cey es", "ts": "ti es", "py": "pay",
+              "html": "eyç tii em el", "htm": "eyç tii em", "css": "si es es", "js": "cey es", "ts": "ti es", "py": "pay",
               "pyw": "pay dabılyu", "ps1": "pe es bir", "bat": "bat", "cmd": "ce me de", "exe": "ekse", "msi": "em es ay",
               "dll": "di el el", "zip": "zip", "rar": "rar", "7z": "yedi zet", "jpg": "jeypeg", "jpeg": "jeypeg",
               "png": "pe en ge", "gif": "gif", "webp": "veb pi", "svg": "es vi ci", "mp3": "em pe üç", "mp4": "em pe dört",
@@ -306,10 +306,13 @@ def smart_prose(text, number, emoji=True):
 # The speech engine's own normalizer spells these sign by sign ("kesme", "tire"), so they never reach it.
 LETTERS = dict(zip("abcçdefgğhıijklmnoöpqrsştuüvwxyz",
                    "a be ce çe de e fe ge yumuşak_ge he ı i je ka le me ne o ö pe kü re se şe te u ü ve dabılyu iks ye ze".split()))
+MODEL_LETTERS = {"F": "ef", "L": "el", "M": "em", "N": "en", "R": "ar", "S": "es"}
 UNITS = {"hz": "hertz", "khz": "kilohertz", "mhz": "megahertz", "ghz": "gigahertz", "kbps": "kilobit", "mbps": "megabit",
          "gbps": "gigabit", "fps": "kare", "mah": "miliamper saat", "kwh": "kilovat saat", "kw": "kilovat", "x": "kat"}
 _PLAIN_UNIT = re.compile(r"\d+(?:[.,]\d+)*(?:[KMGT]?B|kg|gr?|mg|m[lm]|[ck]?m|cl|l|lt|km/[hs]a?|TL|USD|EUR|[CFVW]|dk|sn|sa|ms|px|[ap]m)", re.I)
 _CODE = re.compile(r"(?<![\w'’@/\\.])(\w+(?:[-_.:/+]\w+)*)(?:" + Q + r"([a-zçğıöşü]{1,8})(?!\w))?")
+_BARE_DOMAIN = re.compile(r"(?<![\w@./\\:-])([A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*)\.(com|net|org|ai|io|dev|app|gg|tv|me|co|edu|gov|tr|info|xyz)"
+                          r"(?:" + Q + r"([a-zçğıöşü]{1,8}))?(?![\w@/:-]|\.\w)")
 _CAPITALS = re.compile(r"(?<![\w'’.])([A-ZÇĞİÖŞÜ]{2,6})(?:" + Q + r"([a-zçğıöşü]{1,8}))?(?![\w.])")
 _NOT_LETTERS = {"TL", "KM", "CM", "MM", "KG", "GR", "ML", "KB", "MB", "GB", "TB"}
 # Capitals with a vowel are usually shouted words (ÜST, TÜRK, SPOR); only these are initials.
@@ -335,12 +338,20 @@ def _sayable(run):
     return not re.match(rf"[^{v}]{{2}}", w) and not re.search(rf"[^{v}]{{2}}$|[^{v}]{{3}}", w)
 
 
+def domain(m):
+    """claude.ai as it is said: the name stays for the dictionary, the ending is spoken."""
+    parts = m[1].split(".")
+    ends = [DOMAINS.get(p.lower(), p) for p in parts[1:] + [m[2]]]
+    return attach(" nokta ".join([parts[0]] + ends), m[3])
+
+
 def _figures(d, number):
     return " ".join(number(int(c)) for c in d) if len(d) > 6 or len(d) > 1 and d[0] == "0" else number(int(d))
 
 
-def say_code(core, suffix, number, known=()):
-    """Spoken form of one code. Letter runs in `known` stay as written for the pronunciation dictionary."""
+def say_code(core, suffix, number, known=(), said=False):
+    """Spoken form of one code. Letter runs in `known` stay as written for the pronunciation dictionary.
+    `said`: the word version already stands before it."""
     parts = re.findall(r"[^\W\d_]+|\d+|[^\w]|_", core)
     runs = [p for p in parts if p.isalnum()]
     if len(parts) == len(runs) and len(core) >= 6 and (len(runs) > 4 or len(runs) > 2 and re.fullmatch(r"[0-9a-f]+", core)):
@@ -355,12 +366,15 @@ def say_code(core, suffix, number, known=()):
             word = p[:-1] if version else p
             if word:
                 before = parts[i - 1] if i else ""
+                if len(word) == 1 and word in MODEL_LETTERS and after.isdigit() and not i:
+                    out.append(MODEL_LETTERS[word])  # F5, S25, M4
+                    continue
                 if before.isdigit() and word.lower() in UNITS:
                     out.append(UNITS[word.lower()])
                 else:
                     out.append(word if word.lower() in known or _lower(word) in known or _sayable(word) else _names(word))
-            if version:
-                out.append("sürüm")
+            if version and not said:
+                out.append("versiyon")
         elif p == "." and i and after:
             out.append("nokta")
     if not out:
@@ -374,12 +388,25 @@ def say_code(core, suffix, number, known=()):
 
 def read_codes(text, number, known=()):
     """Replace every code in prose. Plain quantities, dates and times are left to the number rules."""
+    # A name of several words (VS Code) belongs to the dictionary as a whole.
+    phrases = [k for k in known if " " in k]
+
+    def held(m):
+        return any(a <= m.start() < b for a, b in spans)
+
+    def names(value):
+        low = value.lower()
+        return [(m.start(), m.end()) for k in phrases if k in low
+                for m in re.finditer(r"(?<!\w)" + re.escape(k) + r"(?!\w)", low)] if len(low) == len(value) else []
+
     def code(m):
         core, suffix = m[1], m[2]
+        if held(m):
+            return m[0]
         if core.lower() in known or _PLAIN_UNIT.fullmatch(core) or not re.search(r"\d", core):
             return m[0]
         if re.search(r"[^\W\d_]", core):
-            return say_code(core, suffix, number, known)
+            return say_code(core, suffix, number, known, bool(re.search(r"(?i)\b(?:sürüm\w*|versiyon\w*|version)\s*$", m.string[:m.start()])))
         if re.fullmatch(r"\d+(?:\.\d+){2,}", core) and not re.fullmatch(r"\d{1,3}(?:\.\d{3})+|\d{1,2}\.\d{1,2}\.\d{2,4}", core) \
                 or suffix and re.fullmatch(r"\d+\.\d{1,2}", core):
             return say_code(core, suffix, number, known)
@@ -387,6 +414,8 @@ def read_codes(text, number, known=()):
 
     def capitals(m):
         run = m[1]
+        if held(m):
+            return m[0]
         whole = re.search(r"[\w-]*$", m.string[:m.start()])[0] + re.match(r"[\w-]*", m.string[m.start():])[0]
         if whole.lower() in known or run.lower() in known or _lower(run) in known or run in _NOT_LETTERS \
                 or re.search("[AEIİOÖUÜ]", run) and run not in _INITIALS or run != "CD" and re.fullmatch(r"[IVXLCDM]+", run):
@@ -397,7 +426,15 @@ def read_codes(text, number, known=()):
     text = re.sub(r"(?<!\w)[`\"“”]([\w][\w.+/:-]*)[`\"“”](?=" + Q + r"[a-zçğıöşü]+\b)", r"\1", text)
     text = re.sub(r"(?<!`)`([^`\n]{1,80})`(?!`)", r"\1", text)
     text = re.sub(r"(?<=\w) (?=" + Q + r"(?:[ndt]?[ae]n?|[ny]?[ıiuü]n?|y?l[ae]|[ıiuü]nc[ıiuü])\b)", "", text)
-    return _CAPITALS.sub(capitals, _CODE.sub(code, text))
+    text = re.sub(r"\bChat GPT\b", "ChatGPT", text)
+    text = _BARE_DOMAIN.sub(domain, text)
+    text = re.sub(r"\b[Vv]er\.\s*(?=\d)", "versiyon ", text)
+    # The key: written DEL, or Del next to the word key. The small word is a Turkish verb.
+    text = re.sub(r"(?<![\w'’])(?:DEL|Del(?=\s+(?:tuş|key)|" + Q + r"))(?:" + Q + r"([a-zçğıöşü]{1,8}))?(?!\w)", lambda m: attach("dilit", m[1]), text)
+    spans = names(text)
+    text = _CODE.sub(code, text)
+    spans = names(text)
+    return _CAPITALS.sub(capitals, text)
 
 
 _SIGN_NAMES = re.compile(r"\b(?:ters kesme|kesme|tire|alt çizgi|ters eğik çizgi|eğik çizgi|dikey çizgi|çift tırnak|tek tırnak|tırnak|"

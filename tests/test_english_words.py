@@ -46,6 +46,12 @@ class Reading(unittest.TestCase):
         self.check({"stream başladı": "stream başladı", "access point kur": "access point kur",
                     "streamler bitti": "strimler bitti"}, own)
 
+    def test_words_made_into_turkish_verbs(self):
+        self.check({"bypassladım": "bay pasladım", "deployladık ve resetledim": "deployladık ve risetledim", "updateliyorum": "updateliyorum",
+                    "tooltipları": "tooltipları", "shortcutları": "şortkatları"})
+        self.check({"deployladık, updateliyorum": "diployladık, apdeytliyorum"}, loanwords())
+        self.assertEqual(e.read_english("mesajladı, listeledi, işlemler, denemeler, formatlamak"), "mesajladı, listeledi, işlemler, denemeler, formatlamak")
+
     def test_codes_paths_and_addresses_are_not_touched(self):
         for text in ("C:\\Users\\people\\history.txt", "people@history.com", "github.com/people/history", "people_history", "getHistory2"):
             with self.subTest(text):

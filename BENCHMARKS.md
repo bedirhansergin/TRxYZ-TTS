@@ -22,6 +22,10 @@ Reproduce in each prepared environment with `python scripts/first-chunk.py`. No 
 
 The spelling rules were compared with 292 respellings that had been checked earlier: 250 identical, 3.1% character error. The 50,000 most frequent Turkish word forms from film subtitles were passed through one by one. Of the 1,816 changed forms, a Turkish morphological analyser also accepted 21, all English loans or names such as `light`, `file` or `cheesecake`. 277 Turkish sentences from this repository kept every Turkish word.
 
+### Letter names and short product names
+
+EMA swallows very short syllables. Each candidate spelling was spoken in 2 to 8 Turkish sentences and transcribed by whisper.cpp base (Turkish). Written as `pi si`, PC was understood in 3 of 4 sentences; as `pii sii`, in 4 of 4. `çet, cii pii tii` was understood as ChatGPT in 3 of 3, the earlier spelling in 0 of 4. "vi bir" for v1 was never understood, "versiyon bir" in 4 of 4. No spelling of URL beat the old one. Claude stays hard for the voice at the start of a sentence. These are small samples from one voice and one recognizer.
+
 ## OCR and pronunciation, 24 December 2026
 
 Synthetic screens rendered with known text, Windows OCR (Turkish), CPU. Letter case and dash style are ignored because they are not audible.

@@ -133,7 +133,9 @@ ENDINGS = ("lar ler ları leri ların lerin lara lere larda lerde lardan lerden 
            "ım im um üm ımız imiz umuz ümüz ınız iniz unuz ünüz ını ini unu ünü ına ine una üne ında inde unda ünde ından inden undan ünden "
            "lı li lu lü lık lik luk lük sız siz suz süz cı ci cu cü çı çi çu çü daki deki taki teki ki").split()
 _ENDINGS = tuple(sorted(ENDINGS, key=len, reverse=True))
-_WORD = re.compile(r"(?<![\w'’@#./\\-])([A-Za-z]+)(?:" + Q + r"([A-Za-zçğıöşüÇĞİÖŞÜ]{1,10}))?(?![\w@\\]|[./]\w)|(?<=[A-Za-z]-)([A-Za-z]+)(?![\w@\\'’]|[./]\w)")
+# deployladım, resetlemek, mergeleyip: an English word made into a Turkish verb.
+_VERB = re.compile(r"(\w{4,}?)(l[ae](?:m[ae][a-zçğıöşü]*|d[ıi][a-zçğıöşü]*|y[ıiae][a-zçğıöşü]*|n[a-zçğıöşü]+|t[a-zçğıöşü]*|r(?:[ıi]m|s[ae][a-zçğıöşü]*)?|m[ıi]ş[a-zçğıöşü]*|s[ae][a-zçğıöşü]*)|l[ıi]yor[a-zçğıöşü]*)")
+_WORD = re.compile(r"(?<![\w'’@#./\\-])([A-Za-z][A-Za-zçğıöşü]*)(?:" + Q + r"([A-Za-zçğıöşüÇĞİÖŞÜ]{1,10}))?(?![\w@\\]|[./]\w)|(?<=[A-Za-z]-)([A-Za-z]+)(?![\w@\\'’]|[./]\w)")
 # Spellings Turkish never uses. The second set also occurs in names from other languages, so there only small letters count.
 _ENGLISH = re.compile(r"ck|ght|[st]ion|wh|tch|dge|ould|^th|[bcdfgklmnprstvz]y$|(?:ness|ous|[aeiou]ble)$")
 _ENGLISH_SMALL = re.compile(r"[aeiou]w|w[aeiou]|x[aeiou]|qu")
@@ -148,6 +150,8 @@ def table():
 def join(spoken, ending):
     """A Turkish ending as it is heard after the English word: file'ı -> faylı, update'e -> apdeyte."""
     ending = ending.replace("I", "ı").replace("İ", "i").lower()
+    if len(ending) > 3 and _VERB.fullmatch("aaaa" + ending) and ending not in ENDINGS:
+        return spoken + ending
     if ending in ("s", "z"):
         return spoken + "s"
     plural = re.match(r"l[ae]r", ending)
@@ -187,6 +191,9 @@ def stem(word, clear, keep):
             first = next((c for c in ending if c in "aeıioöuü"), "")
             if any((first in "aıou") == (v in "aıou") for v in vowels):
                 return base, ending
+    verb = _VERB.fullmatch(word)
+    if verb and verb[1] in clear:
+        return verb[1], verb[2]
     return None
 
 
@@ -217,7 +224,7 @@ def read_english(text, own=None, sound=None):
         elif sound and len(low) > 3 and word[1:].islower() and low not in keep:
             if not ending and (cut := re.fullmatch(r"(\w{4,}?)(l[ae]r[ıi]?\w*)", low)) and cut[2] in ENDINGS:
                 low, ending = cut[1], cut[2]
-            if _ENGLISH.search(low) or word.islower() and _ENGLISH_SMALL.search(low):
+            if low.isascii() and _ENGLISH.search(low) or low.isascii() and word.islower() and _ENGLISH_SMALL.search(low):
                 spoken = _by_sound(low, sound)
             kind = "clear" if spoken else ""
         found.append((m.start(1) if m[1] else m.start(3), m.end(), kind, spoken, ending))

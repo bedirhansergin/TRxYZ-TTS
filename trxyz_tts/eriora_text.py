@@ -44,7 +44,7 @@ def identifiers(s, number):
     s=re.sub(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])",
              lambda m: " nokta ".join(spoken_number(x) for x in m[0].split(".")) if all(int(x)<256 for x in m[0].split(".")) else m[0],s)
     s=re.sub(r"\bv(\d{1,9}(?:\.\d{1,9}){1,4})\b",
-             lambda m:"sürüm "+" nokta ".join(spoken_number(x) for x in m[1].split(".")),s)
+             lambda m:("" if re.search(r"(?i)\b(?:sürüm\w*|versiyon\w*|version)\s*$",s[:m.start()]) else "versiyon ")+" nokta ".join(spoken_number(x) for x in m[1].split(".")),s)
     s=re.sub(r"\b(\d{1,9})-(\d{1,9})(?= maç skoru\b)",lambda m:number(int(m[1]))+" "+number(int(m[2])),s)
     s=re.sub(r"(?i)\bsayfa\s+(\d{1,4})/(\d{1,4})\b",
              lambda m:"toplam "+number(int(m[2]))+" sayfa, sayfa "+number(int(m[1])) if 0<int(m[1])<=int(m[2]) else m[0],s)

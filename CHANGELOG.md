@@ -2,6 +2,9 @@
 
 ## Unreleased · Eriora integration
 
+- `v1`, `v5.2` and `ver. 3` are read as "versiyon". `F5`, `S25` and `M4` use the letter names people say, addresses such as `claude.ai` are read as words, and the DEL key is no longer taken for the Turkish verb.
+- Names of several words with capitals, such as VS Code, reach the dictionary whole. English words made into Turkish verbs (`deployladım`) and endings with Turkish letters straight on the word (`shortcutları`) are recognized.
+- ChatGPT, HTML, bypass and desktop were respelled after listening tests with EMA and a local recognizer. See [measurements](BENCHMARKS.md).
 - About 8,500 frequent English words are read with their English sound inside Turkish sentences, with or without an apostrophe before the Turkish ending (`privacy policy`, `invoice'ı`, `streamerlar`). New shared module `english_words.py` and `english_words.json`.
 - Words that are also Turkish (size, in, on, meme) are read as English only between clear English words. Forms such as `parti`, `pasta` and `listede`, which look like an English word with a Turkish ending, stay Turkish. Of the 50,000 most frequent Turkish word forms none of the ordinary Turkish words is changed by mistake in our check. See [measurements](BENCHMARKS.md).
 - A host may pass its own phonetic engine to `read_english`; words missing from the list are then respelled from their IPA.

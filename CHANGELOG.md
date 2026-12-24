@@ -2,6 +2,8 @@
 
 ## Unreleased · Eriora integration
 
+- New reader shortcut Ctrl+Alt+F goes to what needs attention next: a missing or invalid form field, the next search result or the next heading. Shift goes back. It moves the focus and never presses anything.
+- Ctrl+Alt+S tells only what changed when the same window is asked about again. The form overview now also counts fields below the visible part.
 - New shared module `brief.py` words the answers of the reader's target (Ctrl+Alt+D) and window (Ctrl+Alt+S) shortcuts. The first press is short, a second press on the same thing gives the details.
 - The target answer covers link destinations, a warning when a link shows a different site, field state, file details, shortcuts and text inside pictures. The window answer covers missing form fields, result counts, folder contents, progress and errors. Field contents are never part of the window answer.
 - Names that mix letters and digits, such as `PP-OCRv6'nın`, `GPT-4o'nun` or `14santimetre`, are read as words with their suffix. The engine's normalizer used to spell them sign by sign, including "kesme" and "tire".

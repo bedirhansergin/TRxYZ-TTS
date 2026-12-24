@@ -167,7 +167,7 @@ def situation(f, more=False):
             out.append(f"{len(fields)} alanın " + (f"{len(blank)} tanesi boş: " + _join(blank, 3) if blank else "hepsi dolu"))
             if f.get("actions"):
                 out.append("Sıradaki işlem: " + f["actions"][0])
-        extra.append("Alanlar: " + "; ".join(x["name"] + (", hatalı" if x.get("invalid") else ", boş" if x.get("empty") else ", dolu") for x in fields[:12]))
+        extra.append("Alanlar: " + "; ".join(x["name"] + (", hatalı" if x.get("invalid") else ", boş" if x.get("empty") else ", gizli alan" if x.get("hidden") else ", dolu") for x in fields[:12]))
         if f.get("actions"):
             extra.append("Düğmeler: " + _join(f["actions"], 5))
     elif kind == "results":
@@ -209,3 +209,69 @@ def situation(f, more=False):
             seen.add(s.lower())
             result.append(s)
     return result
+
+
+def changes(old, new):
+    """What is different since the last time this window was summed up."""
+    out = []
+    before, now = dict(old.get("progress", [])), new.get("progress", [])
+    for name, p in now:
+        if name in before and before[name] != p:
+            out.append(f"{name} yüzde {before[name]} iken şimdi yüzde {p}")
+    done = [n for n in before if n not in dict(now) and before[n] < 100]
+    if done and not now:
+        out.append(f"{done[0]} çubuğu artık görünmüyor, son değeri yüzde {before[done[0]]} idi")
+    fresh = [a for a in new.get("alerts", []) if a not in old.get("alerts", [])]
+    out += ["Yeni uyarı: " + clip(a, 220) for a in fresh[:2]]
+    if old.get("alerts") and not new.get("alerts"):
+        out.append("Önceki uyarı kalktı")
+    was = {f["name"]: f for f in old.get("fields", [])}
+    filled = [f["name"] for f in new.get("fields", []) if f["name"] in was and was[f["name"]].get("empty") and not f.get("empty")]
+    emptied = [f["name"] for f in new.get("fields", []) if f["name"] in was and f.get("empty") and not was[f["name"]].get("empty")]
+    fixed = [f["name"] for f in new.get("fields", []) if f["name"] in was and was[f["name"]].get("invalid") and not f.get("invalid")]
+    left = [f["name"] for f in new.get("fields", []) if f.get("invalid") or f.get("empty") and f.get("required")]
+    if filled:
+        out.append("Doldurulan: " + _join(filled, 3))
+    if fixed:
+        out.append("Düzelen: " + _join(fixed, 3))
+    if emptied:
+        out.append("Boşalan: " + _join(emptied, 3))
+    if (filled or fixed or emptied) and new.get("fields"):
+        out.append("Kalan: " + _join(left, 3) if left else "Eksik kalmadı")
+    turned_on = [n for n in new.get("on", []) if n in old.get("off", [])]
+    turned_off = [n for n in new.get("off", []) if n in old.get("on", [])]
+    if turned_on:
+        out.append("Açılan: " + _join(turned_on, 3))
+    if turned_off:
+        out.append("Kapanan: " + _join(turned_off, 3))
+    if new.get("kind") == "folder" and new.get("count") != old.get("count"):
+        added = [n for n in new.get("items", []) if n not in old.get("items", [])]
+        gone = [n for n in old.get("items", []) if n not in new.get("items", [])]
+        out.append(f"Klasörde {old.get('count') or 'öğe yok'} vardı, şimdi {new.get('count') or 'öğe yok'}".replace("öğe yok vardı", "öğe yoktu"))
+        if added:
+            out.append("Yeni: " + _join(added, 3))
+        if gone:
+            out.append("Artık yok: " + _join(gone, 3))
+    if new.get("kind") == "folder" and new.get("selected") != old.get("selected") and new.get("selected"):
+        out.append("Seçili: " + _join(new["selected"], 3))
+    return [sentence(s) for s in out]
+
+
+def next_index(marks, current, back=False):
+    """The next wanted position after `current` in document order, going round at the end."""
+    wanted = [i for i, m in enumerate(marks) if m]
+    if not wanted:
+        return None
+    if back:
+        return next((i for i in reversed(wanted) if i < current), wanted[-1])
+    return next((i for i in wanted if i > current), wanted[0])
+
+
+ORDER = "birinci ikinci üçüncü dördüncü beşinci altıncı yedinci sekizinci dokuzuncu onuncu".split()
+
+
+def place(n, total):
+    """'ikinci eksik, toplam 3'"""
+    if total < 2:
+        return "Tek eksik bu"
+    return (ORDER[n - 1].capitalize() if n <= len(ORDER) else f"{n} numaralı").replace("Ikinci", "İkinci") + f" eksik, toplam {total}"

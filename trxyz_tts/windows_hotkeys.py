@@ -8,6 +8,7 @@ KEY_ACTIONS = {
     0x43: "review-resume",# Ctrl+Alt+C
     0x51: "review-prev",  # Ctrl+Alt+Q
     0x45: "review-next",  # Ctrl+Alt+E
+    0x46: "next",         # Ctrl+Alt+F, Shift goes back
 }
 
 

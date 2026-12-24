@@ -55,5 +55,34 @@ class Situation(unittest.TestCase):
         self.assertIsNone(brief.situation({"title": "Bir pencere"}))
 
 
+
+class Changes(unittest.TestCase):
+    def test_progress_and_alerts(self):
+        old = {"kind": "panel", "progress": [("Yedekleme", 64)], "alerts": []}
+        self.assertEqual(brief.changes(old, {**old, "progress": [("Yedekleme", 80)]}), ["Yedekleme yüzde 64 iken şimdi yüzde 80."])
+        self.assertEqual(brief.changes(old, {**old, "alerts": ["Disk doldu"]}), ["Yeni uyarı: Disk doldu."])
+        self.assertEqual(brief.changes(old, old), [])
+
+    def test_form_says_what_is_left(self):
+        def form(name_empty, mail_wrong):
+            return {"kind": "form", "fields": [{"name": "Ad", "empty": name_empty, "required": True}, {"name": "E-posta", "empty": False, "invalid": mail_wrong}]}
+        self.assertEqual(brief.changes(form(True, True), form(False, True)), ["Doldurulan: Ad.", "Kalan: E-posta."])
+        self.assertEqual(brief.changes(form(False, True), form(False, False)), ["Düzelen: E-posta.", "Eksik kalmadı."])
+
+    def test_scrolling_a_folder_is_not_a_change(self):
+        old = {"kind": "folder", "count": "40 öğe", "items": ["a", "b"], "selected": []}
+        self.assertEqual(brief.changes(old, {**old, "items": ["c", "d"]}), [])
+        self.assertEqual(brief.changes(old, {**old, "count": "41 öğe", "items": ["a", "b", "c"]}), ["Klasörde 40 öğe vardı, şimdi 41 öğe.", "Yeni: c."])
+
+    def test_next_goes_round_both_ways(self):
+        marks = [0, 1, 0, 1, 0]
+        self.assertEqual([brief.next_index(marks, i) for i in (-1, 1, 3)], [1, 3, 1])
+        self.assertEqual([brief.next_index(marks, i, True) for i in (3, 1)], [1, 3])
+        self.assertIsNone(brief.next_index([0, 0], 0))
+
+    def test_place(self):
+        self.assertEqual([brief.place(1, 1), brief.place(2, 3), brief.place(12, 14)], ["Tek eksik bu", "İkinci eksik, toplam 3", "12 numaralı eksik, toplam 14"])
+
+
 if __name__ == "__main__":
     unittest.main()

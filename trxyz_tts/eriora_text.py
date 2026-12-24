@@ -5,7 +5,7 @@ import unicodedata
 LITERAL = re.compile(
     r"(```[\s\S]*?(?:```|\Z)|(?<!\w)`[^`\n]*`|(?:https?://|www\.|[A-Za-z]:[\\/]|\\\\)\S+"
     r"|[\w.+-]+@[\w.-]+\.\w+|(?m:^[ \t]*(?:(?:def|class|import|from|SELECT|git|pip|python|function)\s|"
-    r"[A-Za-z_]\w*\s*=|\w+\(|\$|PS>).*?$))", re.I)
+    r"[A-Za-z_]\w*\s*=|[^\W\d]\w*\(|\$|PS>).*?$))", re.I)
 MARK = re.compile(r"(?m)^[ \t]*(?:#{1,6}|[•◦●○▪▫■□◆◇‣⁃→➜➡✨🔹🔸★*+-])\ufe0f?[ \t]+(?=\S)")
 EMPHASIS = re.compile(r"(?<!\w)(\*\*|__|\*)(?=\S)([^*\n]+?)(?<!\s)\1(?!\w)")
 

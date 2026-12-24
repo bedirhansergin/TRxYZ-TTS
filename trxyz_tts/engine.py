@@ -1,5 +1,5 @@
 from threading import RLock
-from .turkish import spoken_tr
+from .turkish import speech_input
 from .language import route
 
 class EmaEngine:
@@ -30,16 +30,16 @@ class EmaEngine:
             model=self.warmup()
             if self.graph_mode=="bounded":
                 for sample in ("Merhaba.","OCR ve TV için yeni ayarlar.","Bugün saat yirmi bir otuz, bilgisayardaki metin okunuyor. Erişilebilirlik denemesi.","Bu bir uzun okuma hazırlığıdır. "*12):
-                    chunks=model.stream(spoken_tr(sample,expand=False),seed=0,sample_rate=self._sample_rate)
+                    chunks=model.stream(speech_input(sample),seed=0,sample_rate=self._sample_rate)
                     try:
                         for _ in chunks:pass
                     finally:chunks.close()
                 return model._engine.graphs.snapshot()
             return {"ready":True}
     def save(self,text,path):
-        return self.warmup().say(spoken_tr(text,expand=False),sample_rate=self._sample_rate,path=str(path))
+        return self.warmup().say(speech_input(text),sample_rate=self._sample_rate,path=str(path))
     def stream(self,text):
-        yield from self.warmup().stream(spoken_tr(text,expand=False),sample_rate=self._sample_rate)
+        yield from self.warmup().stream(speech_input(text),sample_rate=self._sample_rate)
     @property
     def sample_rate(self):
         return self._sample_rate

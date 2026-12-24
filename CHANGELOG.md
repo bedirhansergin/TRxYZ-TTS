@@ -2,6 +2,11 @@
 
 ## Unreleased · Eriora integration
 
+- Added readable Turkish for suffixed clock times, time and year ranges, prices with kuruş, match scores, view counts, powers, Roman numeral rulers, titles, file names, handles, emoticons and star ratings.
+- Added about 300 original English loanword respellings for Turkish sentences. Suffixes are kept and user dictionary entries win.
+- Links and Windows paths are shortened for speech. A dropped query or deep path is announced.
+- English contractions now route to English. The optional Zeyrek hint no longer counts unknown or foreign words as Turkish.
+- `sync-production.ps1` copies only shared modules. It previously included `queue.py`, which would have hidden the Python standard library module in the reader folder.
 - Added Turkish suffix, list, clock, unit and identifier handling with 1,164 input and expected-output pairs.
 - Added reading profiles, language explanations and keyboard navigation to the panel.
 - Fixed a persistent audio buffer stall and a late-cancellation cache error.

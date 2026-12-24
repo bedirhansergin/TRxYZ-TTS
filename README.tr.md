@@ -14,6 +14,10 @@ Görme engelli bir yazılımcıyım. Eriora’yı tek başıma geliştiriyorum. 
 | Türkiye’nin | Türkiyenin |
 | ☑ Bildirimler | işaretli kutu Bildirimler |
 | 2560×1600 | iki bin beş yüz altmış çarpı bin altı yüz |
+| 14:30'a kadar | saat on dört otuza kadar |
+| server'ı restart et | sörvırı ristart et |
+| II. Abdülhamid | ikinci Abdülhamid |
+| 1.2M görüntülenme | bir virgül iki milyon görüntülenme |
 
 Ekrandaki metin korunur. Örnekler ses motoruna giden metni gösterir. Gerçek telaffuz seçilen sese göre değişebilir.
 
@@ -40,7 +44,7 @@ Sayfa özeti oluşturulduktan sonra **Ctrl+Alt+Q** önceki bölümü, **Ctrl+Alt
 
 ## Durum ve sınırlar
 
-Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akışı bulunur. Windows’tan metin alma, çeviri, sürekli ses çıkışı ve donanım hızlandırma deneyseldir. Ayrı Windows okuyucusuyla metin temizleme kodu ortaktır. Bu paket onun sistem genelindeki kısayollarını kurmaz. Günlük ekran okuyucunuzu kullanıma hazır tutun.
+Panelde telaffuz sözlüğü, dil seçimi, kuyruk denetimi ve Türkçe ses akışı bulunur. Windows’tan metin alma, çeviri, sürekli ses çıkışı ve donanım hızlandırma deneyseldir. Ayrı Windows okuyucusuyla metin temizleme kodu, okunuş kuralları ve alıntı sözcük sözlüğü ortaktır. Bu paket onun sistem genelindeki kısayollarını kurmaz. Günlük ekran okuyucunuzu kullanıma hazır tutun.
 
 ## Test ve katkı
 

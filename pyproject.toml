@@ -27,4 +27,4 @@ trxyz-tts = "trxyz_tts.__main__:main"
 include = ["trxyz_tts*"]
 
 [tool.setuptools.package-data]
-trxyz_tts = ["dictionary.json"]
+trxyz_tts = ["dictionary.json", "loanwords.json"]

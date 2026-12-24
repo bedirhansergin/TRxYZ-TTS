@@ -26,7 +26,9 @@ def turkish_hint(text: str) -> bool:
     hits = 0
     for word in words[:24]:
         try:
-            if analyzer.analyze(word):
+            # Unknown words come back as Unk, foreign ones as an invented proper noun.
+            if any(p.lemma != "Unk" and "Prop" not in p.formatted
+                   for parses in analyzer.analyze(word) for p in parses):
                 hits += 1
         except Exception:
             continue

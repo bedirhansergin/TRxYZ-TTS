@@ -1,33 +1,35 @@
-param(
+﻿param(
     [string]$LiveRoot = "$env:LOCALAPPDATA\SmartBilingualReader",
+    [string]$BackupRoot = "$env:LOCALAPPDATA\Eriora-Private\sync-backups",
     [switch]$Apply
 )
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$source = @('eriora_text.py', 'turkish.py', 'language.py', 'queue.py', 'audio_sink.py', 'engine.py', 'litert.py', 'gui.py', 'dictionary.json')
-$target = Join-Path $env:LOCALAPPDATA 'Eriora-Private\candidate'
+# Only modules written for both hosts. Package files such as queue.py would shadow
+# the Python standard library in the reader's folder.
+$source = @('eriora_text.py', 'smart_text.py', 'loanwords.json')
 
-if (-not (Test-Path $LiveRoot)) { throw "Üretim dizini bulunamadı: $LiveRoot" }
-foreach ($name in $source) {
+if (-not (Test-Path -LiteralPath $LiveRoot)) { throw "Üretim dizini bulunamadı: $LiveRoot" }
+$changed = foreach ($name in $source) {
     $from = Join-Path $repoRoot "trxyz_tts\$name"
-    if (-not (Test-Path $from)) { throw "Kaynak bulunamadı: $from" }
+    if (-not (Test-Path -LiteralPath $from)) { throw "Kaynak bulunamadı: $from" }
+    $live = Join-Path $LiveRoot $name
+    if (-not (Test-Path -LiteralPath $live) -or (Get-FileHash -LiteralPath $from).Hash -ne (Get-FileHash -LiteralPath $live).Hash) { $name }
 }
 
+if (-not $changed) { Write-Output 'Ortak dosyalar güncel.'; exit 0 }
 if (-not $Apply) {
-    Write-Output "Önizleme. Değişiklik yapılmadı."
-    foreach ($name in $source) { Write-Output $name }
+    Write-Output 'Önizleme. Değişiklik yapılmadı. Güncellenecek dosyalar:'
+    $changed
     exit 0
 }
 
-New-Item -ItemType Directory -Force $target | Out-Null
-foreach ($name in $source) {
-    $from = Join-Path $repoRoot "trxyz_tts\$name"
-    $to = Join-Path $target $name
-    Copy-Item -LiteralPath $from -Destination $to -Force
+$backup = Join-Path $BackupRoot (Get-Date -Format 'yyyyMMdd-HHmmss')
+New-Item -ItemType Directory -Force $backup | Out-Null
+foreach ($name in $changed) {
     $live = Join-Path $LiveRoot $name
-    $backup = Join-Path $target "$name.before-sync"
-    if (Test-Path $live) { Copy-Item -LiteralPath $live -Destination $backup -Force }
-    Copy-Item -LiteralPath $from -Destination $live -Force
+    if (Test-Path -LiteralPath $live) { Copy-Item -LiteralPath $live -Destination $backup }
+    Copy-Item -LiteralPath (Join-Path $repoRoot "trxyz_tts\$name") -Destination $live -Force
 }
-Write-Output "Eriora ortak kaynakları üretim dizinine kopyalandı."
+Write-Output "Ortak dosyalar kopyalandı. Yedek: $backup. Etkinleşmesi için okuyucuyu yeniden başlatın."

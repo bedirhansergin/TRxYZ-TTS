@@ -5,7 +5,7 @@ import hashlib
 import importlib.util
 import sys
 import wave
-from .turkish import spoken_tr
+from .turkish import speech_input
 
 REVISION = "03899defacb27443e922332cc713028a8b8a0c90"
 BLOBS = {
@@ -82,7 +82,7 @@ class LiteRTEngine:
         with self._lock:
             model=self.warmup()
             module=self.module
-            for i,(piece,pause) in enumerate(module.chunk(model.frontend(spoken_tr(text,expand=False)),1.0)):
+            for i,(piece,pause) in enumerate(module.chunk(model.frontend(speech_input(text)),1.0)):
                 # Upstream host returns one complete piece, not the first decoder window.
                 audio,_=model.piece(piece,i,1.0)
                 yield np.asarray(audio,dtype=np.float32)

@@ -14,6 +14,10 @@ I’m a blind developer building Eriora on my own. When I read an update, I want
 | Türkiye’nin | Türkiyenin |
 | ☑ Bildirimler | işaretli kutu Bildirimler |
 | 2560×1600 | iki bin beş yüz altmış çarpı bin altı yüz |
+| 14:30'a kadar | saat on dört otuza kadar |
+| server'ı restart et | sörvırı ristart et |
+| II. Abdülhamid | ikinci Abdülhamid |
+| 1.2M görüntülenme | bir virgül iki milyon görüntülenme |
 
 Eriora prepares a separate copy for speech. The source stays intact. The engine can apply additional pronunciation rules. The examples show text processing, and audible results depend on the voice.
 
@@ -38,7 +42,7 @@ After a page summary, **Ctrl+Alt+Q** reads the previous section and **Ctrl+Alt+E
 
 ## Project status
 
-The preview includes a pronunciation editor, language selection, queue controls and Turkish streaming. Windows content capture, translation, persistent audio and hardware acceleration are experimental. The separate Windows reader shares the text cleaner. Its system-wide shortcuts are not installed by this package. Keep your existing screen reader available.
+The preview includes a pronunciation editor, language selection, queue controls and Turkish streaming. Windows content capture, translation, persistent audio and hardware acceleration are experimental. The separate Windows reader shares the text cleaner, notation rules and loanword dictionary. Its system-wide shortcuts are not installed by this package. Keep your existing screen reader available.
 
 ## Test and contribute
 

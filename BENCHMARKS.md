@@ -56,3 +56,19 @@ PP-OCRv6 small alone was not better than PP-OCRv5 latin on this Turkish screen t
 One of the three line sets became slightly worse (0.59% to 0.72%). PP-OCRv6 medium was slower and not better. Median time for a normal paragraph is 30 to 50 ms above Windows OCR on an idle machine.
 
 Reading: of 327 real lines, 68 had a sign name spoken that the text did not contain, now 3. Two of these are links that a later step shortens. Of 2,455 corpus inputs, 21 changed. Five sentences were spoken by EMA and transcribed by a local Whisper model without a sign name. No human listening test was done.
+
+### Pictures
+
+Qwen3-VL 4B (Q4_K_M, projector Q8) on llama.cpp b13683, Vulkan, RTX 5060 Laptop with 8 GB. Small sets made or chosen during development, so these are indications and not a benchmark.
+
+| Test | Result |
+| --- | --- |
+| 24 Turkish captions rendered over photographs, character error | 23.9% ordinary recognition, 2.9% picture model |
+| Text invented on 22 pictures without text | 0 |
+| Kinds of place on one test page (images, backgrounds, canvas, video, icons, buttons, text, empty) | 19 of 20 recognised as the right kind; an empty spot beside a form label was taken for a picture |
+| First description after a pause, with loading the model | about 4 to 6 s |
+| Later descriptions | about 0.5 to 2 s |
+
+Two of the 24 captions were partly cut off or lacked a visible comma, which counts against both readers. On even backgrounds ordinary recognition is better and stays in use.
+
+Descriptions were compared by eye with 13 pictures and four pictures on public encyclopedia pages. The main subject was right in all of them. Details were not always: six cats became five in one crop, and the meaning of a road sign was guessed. Photographs of people and real applications other than a browser were not measured.

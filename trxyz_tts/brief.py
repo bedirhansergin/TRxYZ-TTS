@@ -118,6 +118,49 @@ def target(f, more=False):
     return " ".join(map(sentence, extra)) if extra else "Başka bilgi yok. " + label
 
 
+FILE_NAME = re.compile(r"(?i)^(?:\S+\.(?:jpe?g|png|gif|webp|svg|bmp|avif|heic)|https?://\S+|(?:image|photo|picture|img|icon|logo|resim|görsel|fotoğraf|simge)?[\W\d_]*)$")
+
+
+def picture_label(kind, name="", link="", waiting=False):
+    """Said at once, while the description is still being made."""
+    name = "" if FILE_NAME.match((name or "").strip()) else name
+    out = [kind + (": " + name if name and not same(name, kind) else "")]
+    if link and not same(link, name):
+        out.append(link + ("" if re.search(r"(?i)\bbağlantı(?:sı)?$", link) else " bağlantısı"))
+    if waiting:
+        out.append("Bakıyorum, birkaç saniye sürecek")
+    return " ".join(map(sentence, out))
+
+
+def icon(name):
+    """What the drawing on a nameless button looks like."""
+    name = re.sub(r"(?i)\s*(?:simgesi|ikonu|işareti|sembolü)?\W*$", "", name or "")
+    return f"Üzerinde {name[0].lower() if name[0] != 'I' else 'ı'}{name[1:]} simgesi var." if name else ""
+
+
+def _sentences(text):
+    return re.split(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])", text or "")
+
+
+def first_sentence(text):
+    return _sentences(text)[0]
+
+
+def without_blur(text):
+    """The words were blurred before the question was asked; that blur is not part of the picture."""
+    return " ".join(p for p in _sentences(text) if not re.search(r"(?i)bulanık|okunmuyor|okunam|yazı", p))
+
+
+def picture_answer(description, text, chart=False, said=False):
+    """What it shows, then every word written on it. `said`: the description already contains the text."""
+    if text and re.search(r"(?i)yazı(?:lar)?(?:dan|nın)? (?:dışında|başka) (?:hiçbir|başka|bir şey|görsel)", description or ""):
+        description = ""
+    out = [sentence(description)] if description else []
+    if text and not said and not (chart and description):
+        out.append(("Üzerindeki yazı: " if description else "Yazılı bir resim: ") + sentence(text))
+    return " ".join(out)
+
+
 def title(text, heading=""):
     """Window title without the program name, and without repeating the page heading."""
     text = re.sub(r"\s*[-–—]\s*(?:Google Chrome|Microsoft\W* Edge|Mozilla Firefox|Brave|Chromium|Opera)\s*$", "", text or "").strip()

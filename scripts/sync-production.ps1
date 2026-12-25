@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 # Only modules written for both hosts. Package files such as queue.py would shadow
 # the Python standard library in the reader's folder.
-$source = @('eriora_text.py', 'smart_text.py', 'ocr_text.py', 'line_ocr.py', 'brief.py', 'picture.py', 'loanwords.json', 'english_words.py', 'english_words.json')
+$source = @('eriora_text.py', 'smart_text.py', 'ocr_text.py', 'line_ocr.py', 'brief.py', 'picture.py', 'block_text.py', 'loanwords.json', 'english_words.py', 'english_words.json')
 
 if (-not (Test-Path -LiteralPath $LiveRoot)) { throw "Üretim dizini bulunamadı: $LiveRoot" }
 $changed = foreach ($name in $source) {

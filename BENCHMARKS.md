@@ -82,3 +82,7 @@ Qwen3-VL 4B (Q4_K_M, projector Q8) on llama.cpp b13683, Vulkan, RTX 5060 Laptop 
 Two of the 24 captions were partly cut off or lacked a visible comma, which counts against both readers. On even backgrounds ordinary recognition is better and stays in use.
 
 Descriptions were compared by eye with 13 pictures and four pictures on public encyclopedia pages. The main subject was right in all of them. Details were not always: six cats became five in one crop, and the meaning of a road sign was guessed. Photographs of people and real applications other than a browser were not measured.
+
+## Paragraphs with line breaks
+
+A Chrome page with eleven known blocks was asked at 81 points through the daily reader (line breaks, messages with preserved line ends, empty lines, styled words, links, separate boxes, program code). Before, 41 answers were only a part of the paragraph and 15 were empty. With `block_text.py` 80 answers are the expected part: 69 whole paragraphs and 11 separate boxes, later sections or code lines, which are read on their own. One click on a code line reads the whole code block. On a second page with ordinary and deeply nested paragraphs all 72 answers are complete. The first question about a new point takes about 50 ms instead of 10 ms. Firefox, Word and PDF viewers were not measured.

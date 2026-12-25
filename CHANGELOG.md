@@ -2,6 +2,8 @@
 
 ## Unreleased · Eriora integration
 
+- A paragraph written on several lines is read whole in Chromium pages and apps. Chromium ends a UI Automation paragraph at every line break, so comments and messages were cut to the clicked line. New shared module `block_text.py` joins the lines; an empty line or another block still ends the paragraph and program code stays line by line. See [measurements](BENCHMARKS.md).
+- The reader answers a click on the blank rest of a line with that paragraph, and OCR looks again at the full window width when a wide paragraph is cut at the edge of the picture.
 - `v1`, `v5.2` and `ver. 3` are read as "versiyon". `F5`, `S25` and `M4` use the letter names people say, addresses such as `claude.ai` are read as words, and the DEL key is no longer taken for the Turkish verb.
 - Names of several words with capitals, such as VS Code, reach the dictionary whole. English words made into Turkish verbs (`deployladım`) and endings with Turkish letters straight on the word (`shortcutları`) are recognized.
 - ChatGPT, HTML, bypass and desktop were respelled after listening tests with EMA and a local recognizer. See [measurements](BENCHMARKS.md).
